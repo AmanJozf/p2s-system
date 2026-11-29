@@ -2,147 +2,278 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>P2S — About</title>
-  <link rel="stylesheet" href="/static/styles.css"/>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    .page-header { background:linear-gradient(135deg,#1E293B,#0F172A); color:#fff; padding:4rem 0; }
-    .page-header h1 { font-size:2.2rem; font-weight:900; }
-    .page-header p { color:#94A3B8; margin-top:.5rem; font-size:1rem; max-width:560px; line-height:1.7; }
-
-    .about-grid { display:grid; grid-template-columns:2fr 1fr; gap:2.5rem; margin-top:2.5rem; align-items:start; }
-    .about-prose h2 { font-size:1.2rem; font-weight:800; margin:2rem 0 .75rem; }
-    .about-prose h2:first-child { margin-top:0; }
-    .about-prose p { font-size:.92rem; color:var(--text-2); line-height:1.7; margin-bottom:.75rem; }
-    .about-prose ul { padding-left:1.25rem; }
-    .about-prose li { font-size:.9rem; color:var(--text-2); margin-bottom:.4rem; line-height:1.6; }
-
-    .info-card { background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; margin-bottom:1.25rem; }
-    .info-card h4 { font-size:.85rem; font-weight:800; margin-bottom:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
-    .info-row { display:flex; justify-content:space-between; align-items:center; padding:.5rem 0; border-bottom:1px solid var(--border); font-size:.85rem; }
-    .info-row:last-child { border-bottom:none; }
-    .info-row span:first-child { color:var(--muted); }
-    .info-row span:last-child { font-weight:600; }
-
-    .arch-diagram {
-      background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius);
-      padding:1.5rem; font-family:'Courier New',monospace; font-size:.78rem;
-      line-height:1.8; color:var(--text-2); white-space:pre; overflow-x:auto;
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-
-    .tech-list { display:flex; flex-direction:column; gap:.75rem; }
-    .tech-item { display:flex; gap:12px; align-items:center; }
-    .tech-icon { width:36px; height:36px; border-radius:8px; background:var(--brand-light); display:grid; place-items:center; font-size:1rem; flex-shrink:0; }
-    .tech-name { font-size:.88rem; font-weight:700; }
-    .tech-desc { font-size:.78rem; color:var(--muted); }
-
-    @media(max-width:768px) { .about-grid { grid-template-columns:1fr; } }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      background-color: #f5f5f7;
+      color: #1d1d1f;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .apple-card {
+      background: #ffffff;
+      border: 1px solid #e5e5ea;
+      border-radius: 22px;
+      box-shadow: 0 4px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 8px -2px rgba(0, 0, 0, 0.02);
+    }
   </style>
 </head>
-<body>
+<body class="flex flex-col items-center min-h-screen">
 
-<nav id="p2s-nav"></nav>
-
-<div class="page-header">
-  <div class="container">
-    <h1>ℹ️ About P2S</h1>
-    <p>Problem-to-Service is an MSc Computer Science thesis project exploring how conversational AI can bridge the gap between everyday citizen problems and the services designed to help them.</p>
-  </div>
-</div>
-
-<div class="section">
-  <div class="container">
-    <div class="about-grid">
-
-      <!-- Main Content -->
-      <div class="about-prose">
-        <h2>What is P2S?</h2>
-        <p>P2S (Problem-to-Service) is an AI-powered triage and service routing system. The core challenge it addresses is what we term the <strong>"Terminology Gap"</strong> — ordinary people rarely know the bureaucratic or technical language needed to navigate help directories, government portals, or support channels.</p>
-        <p>Instead of forcing users to know that their problem is a <em>"Tenancy Deposit Protection Scheme Dispute"</em>, P2S lets them say <em>"my landlord won't give my money back"</em> — and does all the classification and routing work automatically.</p>
-
-        <h2>Research Question</h2>
-        <p>The thesis investigates: <em>"To what extent can a structured Large Language Model (LLM) pipeline reduce the cognitive burden on citizens when navigating administrative and technical support services — and how do Cloud vs. Local LLM architectures compare in accuracy, latency, and privacy?"</em></p>
-
-        <h2>Technical Architecture</h2>
-        <div class="arch-diagram">
-┌─────────────────────────────────────────────────┐
-│               Web Frontend (HTML/JS)            │
-│       Home · Triage · Services · Dashboard      │
-└────────────────────────┬────────────────────────┘
-                         │ HTTP (JSON)
-                         ▼
-┌─────────────────────────────────────────────────┐
-│            FastAPI Backend (Python)             │
-│                                                 │
-│  ┌───────────────┐     ┌─────────────────────┐  │
-│  │ Triage Engine │     │   Knowledge Base    │  │
-│  │  (NLP / LLM)  │────▶│ (SQLite + Curated)  │  │
-│  └───────┬───────┘     └─────────────────────┘  │
-│          │                                      │
-│  ┌───────┴─────────────┐                        │
-│  │    LLM Provider     │                        │
-│  │  ┌───────────────┐  │                        │
-│  │  │ Gemini (Cloud)│  │  ← Online Mode         │
-│  │  ├───────────────┤  │                        │
-│  │  │ Ollama (Local)│  │  ← Offline Mode        │
-│  │  └───────────────┘  │                        │
-│  └─────────────────────┘                        │
-└─────────────────────────────────────────────────┘</div>
-
-        <h2>Methodology</h2>
-        <ul>
-          <li><strong>Phase 1:</strong> Requirement gathering and domain taxonomy design (8 Comprehensive Berlin Life Domains).</li>
-          <li><strong>Phase 2:</strong> Structured Output LLM pipeline with constrained JSON generation via Pydantic schemas.</li>
-          <li><strong>Phase 3:</strong> Evaluation — comparing Cloud (Gemini) vs Local (Ollama) on accuracy, latency, and privacy.</li>
-          <li><strong>Phase 4:</strong> User study — measuring reduction in time-to-resolution vs traditional directory search.</li>
-        </ul>
-
-        <h2>Technology Stack</h2>
-        <div class="tech-list">
-          <div class="tech-item"><div class="tech-icon">🐍</div><div><div class="tech-name">Python 3.14 + FastAPI</div><div class="tech-desc">Backend API server with automatic OpenAPI documentation generation.</div></div></div>
-          <div class="tech-item"><div class="tech-icon">🤖</div><div><div class="tech-name">Gemini API (google-genai SDK)</div><div class="tech-desc">Cloud LLM for structured JSON triage output via constrained generation.</div></div></div>
-          <div class="tech-item"><div class="tech-icon">🔒</div><div><div class="tech-name">Ollama (Local LLM)</div><div class="tech-desc">Offline, privacy-preserving alternative running open models locally.</div></div></div>
-          <div class="tech-item"><div class="tech-icon">✅</div><div><div class="tech-name">Pydantic</div><div class="tech-desc">Data validation layer ensuring AI output always matches expected schemas.</div></div></div>
-          <div class="tech-item"><div class="tech-icon">🗄️</div><div><div class="tech-name">SQLite</div><div class="tech-desc">Lightweight session and analytics storage — zero configuration database.</div></div></div>
-        </div>
+  <!-- Top Berlin Emergency Bar -->
+  <aside class="w-full bg-[#1d1d1f] text-[#f5f5f7] border-b border-[#2c2c2e] text-[11px] font-medium py-2 px-4 md:px-8">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]"></span>
+        <span class="text-[#d2d2d7] font-semibold">Berlin Emergency Services</span>
       </div>
-
-      <!-- Sidebar -->
-      <div>
-        <div class="info-card">
-          <h4>Project Info</h4>
-          <div class="info-row"><span>Project</span><span>P2S System</span></div>
-          <div class="info-row"><span>Degree</span><span>MSc Computer Science</span></div>
-          <div class="info-row"><span>Type</span><span>Individual Thesis</span></div>
-          <div class="info-row"><span>Version</span><span>Prototype v0.1</span></div>
-          <div class="info-row"><span>API</span><span><a href="/docs" target="_blank" style="color:var(--brand);">View Docs →</a></span></div>
-        </div>
-
-        <div class="info-card">
-          <h4>Domain Coverage (Berlin)</h4>
-          <div class="info-row"><span>🏠 Tenancy &amp; Housing</span><span class="tag tag-success">Active</span></div>
-          <div class="info-row"><span>🏢 Facility &amp; Building</span><span class="tag tag-success">Active</span></div>
-          <div class="info-row"><span>⚡ Utilities &amp; Grid</span><span class="tag tag-success">Active</span></div>
-          <div class="info-row"><span>🏛️ Bureaucracy (LEA/115)</span><span class="tag tag-success">Active</span></div>
-          <div class="info-row"><span>🏥 Health &amp; Medical</span><span class="tag tag-success">Active</span></div>
-          <div class="info-row"><span>🛡️ Consumer Rights</span><span class="tag tag-success">Active</span></div>
-          <div class="info-row"><span>💻 IT &amp; Telecom</span><span class="tag tag-success">Active</span></div>
-          <div class="info-row"><span>🔧 Appliances &amp; Crafts</span><span class="tag tag-success">Active</span></div>
-        </div>
-
-        <div class="info-card">
-          <h4>Quick Links</h4>
-          <a href="/triage"   class="btn btn-primary btn-full" style="margin-bottom:.5rem;">🔍 Start Triage</a>
-          <a href="/services" class="btn btn-secondary btn-full" style="margin-bottom:.5rem;">📂 Services Directory</a>
-          <a href="/docs" target="_blank" class="btn btn-ghost btn-full">⚙️ API Documentation</a>
-        </div>
+      <div class="flex items-center gap-4 font-mono">
+        <a href="tel:112" class="text-[#d2d2d7] hover:text-white transition-colors"><strong class="text-white">112</strong> Feuerwehr</a>
+        <span class="text-[#515154]">·</span>
+        <a href="tel:110" class="text-[#d2d2d7] hover:text-white transition-colors"><strong class="text-white">110</strong> Polizei</a>
+        <span class="text-[#515154]">·</span>
+        <a href="tel:116117" class="text-[#d2d2d7] hover:text-white transition-colors"><strong class="text-white">116 117</strong> Notdienst</a>
       </div>
-
     </div>
-  </div>
-</div>
+  </aside>
 
-<footer id="p2s-footer"></footer>
-<script src="/static/nav.js"></script>
+  <div class="w-full flex-1 flex flex-col items-center p-4 md:p-8">
+
+    <!-- Top Glass Navigation Bar -->
+    <header class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-3 py-3 px-5 mb-8 rounded-2xl bg-white/80 border border-[#e5e5ea] backdrop-blur-xl shadow-sm">
+      <a href="/" class="flex items-center gap-3 no-underline">
+        <div class="w-7 h-7 rounded-lg bg-[#1d1d1f] flex items-center justify-center font-bold text-white text-xs tracking-tight">
+          P
+        </div>
+        <div>
+          <span class="text-sm font-bold text-[#1d1d1f] tracking-tight">P2S</span>
+          <span class="text-xs text-[#86868b] ml-1.5 font-medium hidden sm:inline">Problem to Service</span>
+        </div>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+        <a href="/" class="text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition-colors">Triage</a>
+        <a href="/about" class="text-xs font-semibold text-[#1d1d1f] bg-[#f5f5f7] px-2.5 py-1 rounded-full">About</a>
+        <a href="/admin" class="text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition-colors">Admin</a>
+
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-[#1d1d1f] bg-[#f5f5f7] border border-[#e5e5ea]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Berlin
+        </span>
+      </div>
+    </header>
+
+    <!-- Main 2-Column About Content -->
+    <main class="w-full max-w-6xl pb-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_350px] gap-6 items-start">
+
+      <!-- Left Main Content Card -->
+      <div class="apple-card p-6 md:p-10 space-y-8">
+        <div class="pb-6 border-b border-[#e5e5ea]">
+          <h1 class="text-2xl md:text-3xl font-bold text-[#1d1d1f] tracking-tight">About P2S</h1>
+          <p class="text-xs md:text-sm text-[#86868b] mt-1.5 leading-relaxed">
+            Problem-to-Service is an MSc Computer Science thesis project exploring how conversational AI can bridge the gap between everyday citizen problems and the services designed to help them.
+          </p>
+        </div>
+
+        <!-- What is P2S? -->
+        <section>
+          <h2 class="text-base font-bold text-[#1d1d1f] mb-2.5">What is P2S?</h2>
+          <div class="text-sm text-[#3a3a3c] leading-relaxed space-y-3">
+            <p>
+              P2S (Problem-to-Service) is an AI-powered triage and service routing system. The core challenge it addresses is what we term the <strong>"Terminology Gap"</strong> — ordinary people rarely know the bureaucratic or technical language needed to navigate help directories, government portals, or support channels.
+            </p>
+            <p>
+              Instead of forcing users to know that their problem is a <em>"Tenancy Deposit Protection Scheme Dispute"</em>, P2S lets them say <em>"my landlord won't give my money back"</em> — and performs classification, diagnostic clarification, and statutory routing automatically.
+            </p>
+          </div>
+        </section>
+
+        <!-- Research Question -->
+        <section>
+          <h2 class="text-base font-bold text-[#1d1d1f] mb-2.5">Research Question</h2>
+          <blockquote class="p-4 rounded-2xl bg-[#fbfbfd] border border-[#e5e5ea] text-sm text-[#3a3a3c] italic leading-relaxed">
+            "To what extent can a structured Large Language Model (LLM) pipeline reduce the cognitive burden on citizens when navigating administrative and technical support services — and how do Cloud vs. Local LLM architectures compare in accuracy, latency, and privacy?"
+          </blockquote>
+        </section>
+
+        <!-- Technical Architecture -->
+        <section>
+          <h2 class="text-base font-bold text-[#1d1d1f] mb-3">Technical Architecture</h2>
+          <div class="p-5 rounded-2xl bg-[#fbfbfd] border border-[#e5e5ea] font-mono text-[11px] md:text-xs text-[#1d1d1f] leading-relaxed overflow-x-auto">
+<pre class="m-0">┌──────────────────────────────────────────────┐
+│            Web Frontend (HTML/JS)            │
+│      Triage  ·  About  ·  Admin Console      │
+└──────────────────────┬───────────────────────┘
+                       │ HTTP (JSON)
+                       ▼
+┌──────────────────────────────────────────────┐
+│          FastAPI Backend (main.py)           │
+│   /api/triage/start  ·  /api/triage/answer   │
+└──────────────────────┬───────────────────────┘
+                       │
+          ┌────────────┴────────────┐
+          ▼                         ▼
+┌───────────────────┐     ┌────────────────────┐
+│  Gemini 2.5 Flash │     │  Ollama (Local)    │
+│  Cloud Inference  │     │  LLaMA-3.2 3B      │
+└─────────┬─────────┘     └─────────┬──────────┘
+          └────────────┬────────────┘
+                       ▼
+┌──────────────────────────────────────────────┐
+│   Vector Similarity Fallback + SQLite DB     │
+└──────────────────────────────────────────────┘</pre>
+          </div>
+        </section>
+
+        <!-- Methodology -->
+        <section>
+          <h2 class="text-base font-bold text-[#1d1d1f] mb-3">Methodology</h2>
+          <ul class="space-y-2 text-sm text-[#3a3a3c] leading-relaxed list-disc pl-5">
+            <li><strong>Phase 1:</strong> Requirement gathering and domain taxonomy design across 8 Berlin Life Domains.</li>
+            <li><strong>Phase 2:</strong> Structured Output LLM pipeline with constrained JSON generation via Pydantic schemas.</li>
+            <li><strong>Phase 3:</strong> Benchmark evaluation — comparing Cloud (Gemini) vs Local (Ollama) on accuracy, latency, and privacy.</li>
+            <li><strong>Phase 4:</strong> Interactive triage UX — minimizing cognitive friction via guided clarification and direct hotline routing.</li>
+          </ul>
+        </section>
+
+        <!-- Technology Stack -->
+        <section>
+          <h2 class="text-base font-bold text-[#1d1d1f] mb-3">Technology Stack</h2>
+          <div class="space-y-2.5">
+            <div class="p-3.5 rounded-xl bg-[#fbfbfd] border border-[#e5e5ea] flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-white border border-[#e5e5ea] flex items-center justify-center text-[#0071e3] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-[#1d1d1f]">Python 3.14 + FastAPI</div>
+                <div class="text-xs text-[#86868b] mt-0.5">Asynchronous backend API server with automatic OpenAPI documentation.</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#fbfbfd] border border-[#e5e5ea] flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-white border border-[#e5e5ea] flex items-center justify-center text-[#0071e3] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-[#1d1d1f]">Gemini API (google-genai SDK)</div>
+                <div class="text-xs text-[#86868b] mt-0.5">Cloud LLM for structured JSON triage output via constrained generation.</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#fbfbfd] border border-[#e5e5ea] flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-white border border-[#e5e5ea] flex items-center justify-center text-[#1d1d1f] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-[#1d1d1f]">Ollama (Local LLM)</div>
+                <div class="text-xs text-[#86868b] mt-0.5">Offline, privacy-preserving alternative running open models locally.</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#fbfbfd] border border-[#e5e5ea] flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-white border border-[#e5e5ea] flex items-center justify-center text-emerald-600 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-[#1d1d1f]">Pydantic</div>
+                <div class="text-xs text-[#86868b] mt-0.5">Strict data validation layer ensuring AI output always matches expected schemas.</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#fbfbfd] border border-[#e5e5ea] flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-white border border-[#e5e5ea] flex items-center justify-center text-[#6e6e73] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-[#1d1d1f]">SQLite + Vector Index</div>
+                <div class="text-xs text-[#86868b] mt-0.5">Lightweight session analytics storage and deterministic fallback retrieval.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar -->
+      <aside class="space-y-6 lg:sticky lg:top-6">
+        <!-- Project Info Card -->
+        <div class="apple-card p-5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d1d1f] pb-3 mb-3 border-b border-[#e5e5ea]">Project Info</h3>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="text-[#86868b]">Project</span>
+              <span class="font-semibold text-[#1d1d1f]">P2S System</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-[#86868b]">Degree</span>
+              <span class="font-semibold text-[#1d1d1f]">MSc Computer Science</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-[#86868b]">Type</span>
+              <span class="font-semibold text-[#1d1d1f]">Individual Thesis</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-[#86868b]">Version</span>
+              <span class="font-semibold text-[#1d1d1f]">Prototype v0.1</span>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-[#86868b]">API</span>
+              <a href="/docs" class="font-semibold text-[#0071e3] hover:underline">View Docs →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Domain Coverage Card -->
+        <div class="apple-card p-5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d1d1f] pb-3 mb-3 border-b border-[#e5e5ea]">Domain Coverage (Berlin)</h3>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between py-1">
+              <span class="font-medium text-[#1d1d1f]">1. Tenancy &amp; Housing</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="font-medium text-[#1d1d1f]">2. Facility &amp; Building</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="font-medium text-[#1d1d1f]">3. Utilities &amp; Grid</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="font-medium text-[#1d1d1f]">4. Bureaucracy (LEA/115)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="font-medium text-[#1d1d1f]">5. Health &amp; Medical</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="font-medium text-[#1d1d1f]">6. Consumer Rights</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="font-medium text-[#1d1d1f]">7. IT &amp; Telecom</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="font-medium text-[#1d1d1f]">8. Appliances &amp; Crafts</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACTIVE</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
 </body>
 </html>

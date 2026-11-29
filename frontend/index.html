@@ -142,11 +142,12 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
-      <button type="button" onclick="openAboutModal()" id="navAbout" class="text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition-colors cursor-pointer bg-transparent border-0 p-0">About</button>
+      <a href="/about" id="navAbout" class="text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition-colors">About</a>
+      <a href="/admin" id="navAdmin" class="text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition-colors">Admin</a>
 
       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-[#1d1d1f] bg-[#f5f5f7] border border-[#e5e5ea]">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        Berlin, DE
+        Berlin
       </span>
 
       <!-- EN / DE Segmented Switch -->
@@ -522,23 +523,6 @@
 
   </div>
 
-  <!-- Apple-Style About Modal (No Page Redirect) -->
-  <div id="aboutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4" onclick="if(event.target===this) closeAboutModal()">
-    <div class="apple-card w-full max-w-lg p-6 md:p-8 relative">
-      <button type="button" onclick="closeAboutModal()" class="absolute top-5 right-5 w-7 h-7 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5ea] text-[#1d1d1f] flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
-      <h2 class="text-lg font-bold text-[#1d1d1f] tracking-tight mb-1">About P2S (Problem-to-Service)</h2>
-      <p class="text-xs text-[#86868b] mb-4">MSc Computer Science Individual Project · Berlin, Germany</p>
-      <div class="space-y-3 text-xs text-[#3a3a3c] leading-relaxed">
-        <p>P2S bridges the <strong>Terminology Gap</strong> for Berlin residents, tenants, and international students. Instead of requiring exact German bureaucratic terms, P2S takes plain-language descriptions and routes them to verified municipal authorities and statutory BGB rights.</p>
-        <div class="p-3.5 rounded-xl bg-[#fbfbfd] border border-[#e5e5ea] space-y-1.5">
-          <div class="flex justify-between"><span class="text-[#86868b]">Coverage</span><span class="font-semibold text-[#1d1d1f]">8 Berlin Statutory Domains</span></div>
-          <div class="flex justify-between"><span class="text-[#86868b]">Legal Grounding</span><span class="font-semibold text-[#1d1d1f]">German Civil Code (§§ 535–555 BGB)</span></div>
-          <div class="flex justify-between"><span class="text-[#86868b]">Architecture</span><span class="font-semibold text-[#1d1d1f]">Hybrid LLM + Vector Fallback</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Scripts -->
   <script>
     // ── 1. The Dope Scramble Text Effect ─────────────────────────────────────────
@@ -700,14 +684,6 @@
       if (clarifyTitle) clarifyTitle.innerText = t.clarifyTitle;
       const clarifySub = document.querySelector('#clarifyView h2 + p');
       if (clarifySub) clarifySub.innerText = t.clarifySub;
-    }
-
-    function openAboutModal() {
-      document.getElementById('aboutModal').classList.remove('hidden');
-    }
-
-    function closeAboutModal() {
-      document.getElementById('aboutModal').classList.add('hidden');
     }
 
     document.addEventListener('DOMContentLoaded', () => setLanguage(currentLang));
