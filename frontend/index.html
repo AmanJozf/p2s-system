@@ -586,6 +586,29 @@
       previousQuestion: ''
     };
 
+    function setStepperStep(step) {
+      const activeBadge = "w-5 h-5 rounded-full bg-[#0071e3] text-white text-[11px] flex items-center justify-center font-bold";
+      const idleBadge = "w-5 h-5 rounded-full bg-[#e8e8ed] text-[#86868b] text-[11px] flex items-center justify-center font-bold";
+      const s2 = document.getElementById('step2Indicator');
+      const s3 = document.getElementById('step3Indicator');
+
+      if (step >= 2) {
+        s2.className = "flex items-center gap-2 text-[#0071e3] font-semibold";
+        s2.querySelector('span:first-child').className = activeBadge;
+      } else {
+        s2.className = "flex items-center gap-2 text-[#86868b] font-medium";
+        s2.querySelector('span:first-child').className = idleBadge;
+      }
+
+      if (step >= 3) {
+        s3.className = "flex items-center gap-2 text-[#0071e3] font-semibold";
+        s3.querySelector('span:first-child').className = activeBadge;
+      } else {
+        s3.className = "flex items-center gap-2 text-[#86868b] font-medium";
+        s3.querySelector('span:first-child').className = idleBadge;
+      }
+    }
+
     async function executeTriage() {
       const input = document.getElementById('probInput').value.trim();
       if (!input) {
@@ -598,8 +621,7 @@
       document.getElementById('clarifyView').classList.add('hidden');
       document.getElementById('resultsView').classList.add('hidden');
       document.getElementById('loadingView').classList.remove('hidden');
-      document.getElementById('step2Indicator').className = "flex items-center gap-2 text-[#0071e3] font-semibold";
-      document.getElementById('step3Indicator').className = "flex items-center gap-2 text-[#86868b] font-medium";
+      setStepperStep(2);
 
       try {
         const response = await fetch('/api/triage/start', {
@@ -626,8 +648,7 @@
     function renderClarification(data) {
       document.getElementById('loadingView').classList.add('hidden');
       document.getElementById('clarifyView').classList.remove('hidden');
-      document.getElementById('step2Indicator').className = "flex items-center gap-2 text-[#0071e3] font-semibold";
-      document.getElementById('step3Indicator').className = "flex items-center gap-2 text-[#86868b] font-medium";
+      setStepperStep(2);
 
       const questionText = data.follow_up_question || "Could you share a bit more detail so we can route you accurately?";
       triageState.previousQuestion = questionText;
@@ -664,7 +685,7 @@
 
       document.getElementById('clarifyView').classList.add('hidden');
       document.getElementById('loadingView').classList.remove('hidden');
-      document.getElementById('step3Indicator').className = "flex items-center gap-2 text-[#0071e3] font-semibold";
+      setStepperStep(3);
 
       try {
         const response = await fetch('/api/triage/answer', {
@@ -700,8 +721,7 @@
       document.getElementById('loadingView').classList.add('hidden');
       document.getElementById('clarifyView').classList.add('hidden');
       document.getElementById('resultsView').classList.remove('hidden');
-      document.getElementById('step2Indicator').className = "flex items-center gap-2 text-[#0071e3] font-semibold";
-      document.getElementById('step3Indicator').className = "flex items-center gap-2 text-[#0071e3] font-semibold";
+      setStepperStep(3);
 
       const emergencyBanner = document.getElementById('emergencyBanner');
       if (data.is_emergency && data.emergency_notice) {
@@ -736,24 +756,25 @@
         data.recommended_services.forEach(s => {
           const div = document.createElement('div');
           div.className = "p-3.5 rounded-xl bg-white border border-[#e5e5ea] flex flex-col gap-2.5";
-          const cleanTel = s.phone ? s.phone.replace(/[^+\d]/g, '') : '';
+          const phoneNum = s.phone || (s.official_link && s.official_link.startsWith('tel:') ? s.official_link.replace('tel:', '') : null);
+          const cleanTel = phoneNum ? phoneNum.replace(/[^+\d]/g, '') : '';
           div.innerHTML = `
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-semibold text-[#1d1d1f]">${s.name}</span>
                   ${s.is_free ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200">Free Service</span>' : ''}
-                  ${s.phone ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 inline-flex items-center gap-1"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>Phone Hotline</span>' : ''}
+                  ${phoneNum ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 inline-flex items-center gap-1"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>Phone Hotline</span>' : ''}
                 </div>
                 <p class="text-xs text-[#86868b] mt-0.5">${s.role}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                ${s.phone ? `
+                ${phoneNum ? `
                   <a href="tel:${cleanTel}" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0071e3] text-white hover:bg-[#0077ed] transition-colors flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                    Call ${s.phone}
+                    Call ${phoneNum}
                   </a>
-                  <button type="button" onclick="copyPhone(this, '${s.phone}')" class="apple-pill px-3 py-1.5 text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                  <button type="button" onclick="copyPhone(this, '${phoneNum}')" class="apple-pill px-3 py-1.5 text-xs font-medium cursor-pointer flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 text-[#86868b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                     Copy
                   </button>
@@ -791,8 +812,7 @@
       document.getElementById('clarifyView').classList.add('hidden');
       document.getElementById('loadingView').classList.add('hidden');
       document.getElementById('intakeView').classList.remove('hidden');
-      document.getElementById('step2Indicator').className = "flex items-center gap-2 text-[#86868b] font-medium";
-      document.getElementById('step3Indicator').className = "flex items-center gap-2 text-[#86868b] font-medium";
+      setStepperStep(1);
       document.getElementById('probInput').value = '';
       triageState = { sessionId: null, originalProblem: '', previousQuestion: '' };
     }
