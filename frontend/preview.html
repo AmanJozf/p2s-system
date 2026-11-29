@@ -2,476 +2,267 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>P2S — Problem to Service</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css"/>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+      color: #fff;
+      padding: 96px 0 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
     }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
-      background-color: #f5f5f7;
-      color: #1d1d1f;
-      min-height: 100vh;
-      margin: 0;
+    .hero::before {
+      content:'';
+      position:absolute; inset:0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79,110,247,.35), transparent);
     }
-    .font-mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    .hero-content { position:relative; z-index:1; }
+    .hero-eyebrow {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(79,110,247,.2); border:1px solid rgba(79,110,247,.4);
+      color:#A5B4FC; font-size:.8rem; font-weight:700;
+      padding:5px 14px; border-radius:99px; margin-bottom:1.5rem;
+      letter-spacing:.5px; text-transform:uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(2rem,5vw,3.5rem);
+      font-weight:900; line-height:1.15;
+      letter-spacing:-.5px; margin-bottom:1.25rem;
+    }
+    .hero h1 span { color:#818CF8; }
+    .hero p { font-size:1.1rem; color:#94A3B8; max-width:620px; margin:0 auto 2.5rem; line-height:1.7; }
+    .hero-cta { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+    .hero-cta .btn-lg { border-radius:12px; }
+    .hero-cta .btn-outline {
+      background:transparent; border:2px solid rgba(255,255,255,.25); color:#fff; font-size:1rem;
+      padding:13px 27px; border-radius:12px; display:inline-flex; align-items:center; gap:8px;
+      font-weight:600; cursor:pointer; text-decoration:none; transition:all .15s;
+    }
+    .hero-cta .btn-outline:hover { border-color:#fff; }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      background:#fff; border-bottom:1px solid var(--border);
+      padding:1.5rem 0;
+    }
+    .stats-row { display:flex; justify-content:center; gap:4rem; flex-wrap:wrap; }
+    .stat { text-align:center; }
+    .stat-num { font-size:1.75rem; font-weight:800; color:var(--brand); line-height:1; }
+    .stat-label { font-size:.78rem; color:var(--muted); margin-top:4px; font-weight:500; }
+
+    /* ── HOW IT WORKS ── */
+    .steps-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:2.5rem; }
+    .step-card {
+      background:#fff; border:1px solid var(--border); border-radius:var(--radius);
+      padding:1.75rem; position:relative;
+    }
+    .step-card::before {
+      content:attr(data-step);
+      position:absolute; top:-14px; left:1.5rem;
+      background:var(--brand); color:#fff;
+      width:28px; height:28px; border-radius:50%;
+      display:grid; place-items:center;
+      font-size:.75rem; font-weight:800;
+    }
+    .step-icon { font-size:2rem; margin-bottom:.75rem; }
+    .step-card h3 { font-size:.95rem; font-weight:700; margin-bottom:.4rem; }
+    .step-card p { font-size:.85rem; color:var(--muted); line-height:1.5; }
+
+    /* ── DOMAIN CARDS ── */
+    .domains-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; margin-top:2.5rem; }
+    .domain-card {
+      background:#fff; border:1px solid var(--border); border-radius:var(--radius);
+      padding:1.25rem; cursor:pointer; transition:all .2s; text-decoration:none;
+      display:block;
+    }
+    .domain-card:hover {
+      border-color:var(--brand); box-shadow:var(--shadow-md);
+      transform:translateY(-2px);
+    }
+    .domain-icon { font-size:2rem; margin-bottom:.5rem; }
+    .domain-card h3 { font-size:.92rem; font-weight:700; margin-bottom:.3rem; }
+    .domain-card p { font-size:.8rem; color:var(--muted); line-height:1.45; }
+    .domain-count { font-size:.75rem; color:var(--brand); font-weight:700; margin-top:.75rem; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background:var(--brand); border-radius:var(--radius);
+      padding:3rem 2.5rem; text-align:center; color:#fff;
+      margin-top:3rem;
+    }
+    .cta-banner h2 { font-size:1.6rem; font-weight:800; margin-bottom:.5rem; }
+    .cta-banner p { opacity:.85; margin-bottom:1.5rem; font-size:.95rem; }
+    .cta-banner .btn {
+      background:#fff; color:var(--brand); font-weight:700;
+      padding:12px 28px; border-radius:10px;
     }
 
-    /* Apple Precision Floating Card */
-    .apple-card {
-      background: #ffffff;
-      border: 1px solid #e5e5ea;
-      border-radius: 22px;
-      box-shadow: 0 4px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 8px -2px rgba(0, 0, 0, 0.02);
-      transition: all 0.25s ease;
-    }
-
-    /* Apple Input Field */
-    .apple-textarea {
-      background: #ffffff;
-      border: 1px solid #d2d2d7;
-      border-radius: 14px;
-      color: #1d1d1f;
-      transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .apple-textarea:focus {
-      outline: none;
-      border-color: #0071e3;
-      box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
-    }
-
-    /* Apple Signature Pill Button */
-    .apple-btn-primary {
-      background-color: #0071e3;
-      color: #ffffff;
-      border-radius: 9999px;
-      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .apple-btn-primary:hover {
-      background-color: #0077ed;
-      transform: translateY(-0.5px);
-      box-shadow: 0 4px 12px rgba(0, 113, 227, 0.25);
-    }
-    .apple-btn-primary:active {
-      transform: scale(0.99);
-      background-color: #006edb;
-    }
-
-    /* Apple Scenario Pill */
-    .apple-pill {
-      background: #f5f5f7;
-      border: 1px solid #e5e5ea;
-      border-radius: 9999px;
-      color: #1d1d1f;
-      transition: all 0.15s ease;
-    }
-    .apple-pill:hover {
-      background: #e8e8ed;
-      border-color: #d2d2d7;
-      transform: translateY(-0.5px);
-    }
-
-    /* Subtle Equalizer Soundwave Bars */
-    .wave-bar {
-      width: 2px;
-      background: #86868b;
-      border-radius: 2px;
-      transform-origin: bottom;
-      transition: height 0.15s ease, background-color 0.2s ease;
-    }
-    .is-listening .wave-bar {
-      background: #0071e3;
-      animation: wave 0.75s ease-in-out infinite alternate;
-    }
-    .is-listening .wave-bar:nth-child(2) { animation-delay: 0.15s; }
-    .is-listening .wave-bar:nth-child(3) { animation-delay: 0.3s; }
-    .is-listening .wave-bar:nth-child(4) { animation-delay: 0.2s; }
-    .is-listening .wave-bar:nth-child(5) { animation-delay: 0.4s; }
-    @keyframes wave {
-      0% { transform: scaleY(0.35); }
-      100% { transform: scaleY(1.35); }
+    @media(max-width:900px) { .domains-grid { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:768px) { .statutory-grid { grid-template-columns:1fr !important; } }
+    @media(max-width:600px) {
+      .steps-row, .domains-grid { grid-template-columns:1fr; }
+      .stats-row { gap:2rem; }
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between p-4 md:p-8">
+<body>
 
-  <!-- Top Glass Navigation Bar -->
-  <header class="w-full max-w-3xl flex items-center justify-between py-3 px-5 mb-8 rounded-2xl bg-white/80 border border-[#e5e5ea] backdrop-blur-xl shadow-sm">
-    <div class="flex items-center gap-3">
-      <div class="w-7 h-7 rounded-lg bg-[#1d1d1f] flex items-center justify-center font-bold text-white text-xs tracking-tight">
-        P
+<!-- EMERGENCY BAR -->
+<aside class="emergency-topbar" style="background:#0F172A; color:#E2E8F0; border-bottom:1px solid #1E293B; font-size:11px; font-weight:500; padding:8px 0;">
+  <div class="container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#34D399; box-shadow:0 0 6px rgba(52,211,153,.6);"></span>
+      <span style="color:#CBD5E1; font-weight:600;">Berlin Emergency Services</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:16px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">
+      <a href="tel:112" style="color:#E2E8F0; text-decoration:none;"><strong style="color:#fff;">112</strong> Feuerwehr</a>
+      <span style="color:#475569;">·</span>
+      <a href="tel:110" style="color:#E2E8F0; text-decoration:none;"><strong style="color:#fff;">110</strong> Polizei</a>
+      <span style="color:#475569;">·</span>
+      <a href="tel:116117" style="color:#E2E8F0; text-decoration:none;"><strong style="color:#fff;">116 117</strong> Notdienst</a>
+    </div>
+  </div>
+</aside>
+
+<nav id="p2s-nav"></nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-content">
+    <div class="hero-eyebrow">✨ AI-Powered Public Service Triage</div>
+    <h1>Facing an everyday crisis?<br><span>Tell us in plain words.</span></h1>
+    <p>P2S bridges the terminology gap between everyday frustration and German bureaucracy, routing you to verified emergency services, tenant associations, and citizen portals.</p>
+    <div class="hero-cta">
+      <a href="/triage" class="btn btn-primary btn-lg">🔍 Start AI Triage</a>
+      <a href="/services" class="btn-outline">📂 Explore 8 Berlin Domains</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num" id="stat-total">—</div><div class="stat-label">Triages Conducted</div></div>
+      <div class="stat"><div class="stat-num">8</div><div class="stat-label">Life Domains</div></div>
+      <div class="stat"><div class="stat-num">24+</div><div class="stat-label">Verified Berlin Services</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Zero Hallucinated Contacts</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">System Workflow</div>
+    <div class="section-title">From distress to resolution in 3 seconds</div>
+    <div class="section-sub">Speak or type naturally in English or German. The system handles the legal framing and contact routing.</div>
+
+    <div class="steps-row">
+      <div class="step-card" data-step="1">
+        <div class="step-icon">💬</div>
+        <h3>Describe in Plain Words</h3>
+        <p>Type or use voice dictation. No need to know legal codes like § 551 BGB or bureaucratic German terminology.</p>
       </div>
-      <div>
-        <span class="text-sm font-bold text-[#1d1d1f] tracking-tight">P2S</span>
-        <span class="text-xs text-[#86868b] ml-1.5 font-medium">Problem to Service</span>
+      <div class="step-card" data-step="2">
+        <div class="step-icon">🤖</div>
+        <h3>Emergency & Triage Evaluation</h3>
+        <p>Immediate guardrails trigger on life-safety risks (Gasgeruch, fire, acute health) while standard requests are classified.</p>
+      </div>
+      <div class="step-card" data-step="3">
+        <div class="step-icon">📋</div>
+        <h3>Immediate Action Plan</h3>
+        <p>Receive step-by-step instructions (evidence gathering, written notice deadlines) and direct links to verified Berlin bodies.</p>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="flex items-center gap-3">
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-[#1d1d1f] bg-[#f5f5f7] border border-[#e5e5ea]">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        Berlin, DE
-      </span>
-      <a href="/triage" class="text-xs text-[#86868b] hover:text-[#1d1d1f] transition-colors font-medium">
-        Classic Baseline →
+<!-- DOMAINS -->
+<section class="section" style="background:var(--bg-2); padding:3rem 0;">
+  <div class="container">
+    <div class="section-label">Ontology Coverage</div>
+    <div class="section-title">8 Comprehensive Life Domains in Berlin</div>
+    <div class="section-sub">Tested across everyday student, tenant, and citizen challenges.</div>
+
+    <div class="domains-grid">
+      <a class="domain-card" href="/triage">
+        <div class="domain-icon">🏢</div>
+        <h3>Facility & Building</h3>
+        <p>Unresponsive Hausmeister, locked fuse rooms, boiler faults, 24h Havariedienst.</p>
+        <div class="domain-count">Havariedienst & Notdienst →</div>
+      </a>
+      <a class="domain-card" href="/triage">
+        <div class="domain-icon">🏠</div>
+        <h3>Tenancy & Housing</h3>
+        <p>Withheld Kaution deposit, mold Mietminderung, landlord harassment, Berliner Mieterverein.</p>
+        <div class="domain-count">BMV & DMB →</div>
+      </a>
+      <a class="domain-card" href="/triage">
+        <div class="domain-icon">🏥</div>
+        <h3>Health & Medical</h3>
+        <p>Sudden illness on weekends, on-call doctor 116 117, emergency pharmacies, Krisendienst.</p>
+        <div class="domain-count">116 117 & Notarzt →</div>
+      </a>
+      <a class="domain-card" href="/triage">
+        <div class="domain-icon">🏛️</div>
+        <h3>Bureaucracy & LEA</h3>
+        <p>Student visa renewal (LEA Berlin), Bürgeramt Anmeldung delays, citizen hotline 115.</p>
+        <div class="domain-count">115 & LEA Berlin →</div>
+      </a>
+      <a class="domain-card" href="/triage">
+        <div class="domain-icon">⚡</div>
+        <h3>Utilities & Grid</h3>
+        <p>Power blackout, Berliner Wasserbetriebe burst pipes, Stromnetz Berlin, gas smell.</p>
+        <div class="domain-count">Stromnetz & BWB →</div>
+      </a>
+      <a class="domain-card" href="/triage">
+        <div class="domain-icon">🛡️</div>
+        <h3>Consumer Rights</h3>
+        <p>Gym subscription traps, Inkasso debt collection letters, Verbraucherzentrale Berlin.</p>
+        <div class="domain-count">Verbraucherzentrale →</div>
+      </a>
+      <a class="domain-card" href="/triage">
+        <div class="domain-icon">💻</div>
+        <h3>IT & Telecom</h3>
+        <p>Slow home Wi-Fi, ISP contract disputes, Bundesnetzagentur Breitbandmessung.</p>
+        <div class="domain-count">BNetzA & Repair Cafés →</div>
+      </a>
+      <a class="domain-card" href="/triage">
+        <div class="domain-icon">🔧</div>
+        <h3>Craftspeople & Appliances</h3>
+        <p>Certified emergency plumbers, certified electricians via Handwerkskammer Berlin.</p>
+        <div class="domain-count">HWK Berlin →</div>
       </a>
     </div>
-  </header>
 
-  <!-- Main Apple Precision Card -->
-  <main class="w-full max-w-3xl my-auto pb-8">
-    <div class="apple-card p-6 md:p-10">
-
-      <!-- Header with Hacker Scramble Title -->
-      <div class="flex items-start justify-between pb-6 border-b border-[#e5e5ea] mb-6">
-        <div>
-          <div class="flex items-center gap-2 mb-2">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-[#1d1d1f] bg-[#e8e8ed]">
-              Official Public Service
-            </span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200">
-              100% Deterministic Safety
-            </span>
-          </div>
-
-          <!-- THE DOPE SCRAMBLE TITLE -->
-          <h1 id="scrambleTitle" class="text-2xl md:text-3xl font-bold text-[#1d1d1f] tracking-tight cursor-pointer inline-block" onmouseenter="runScramble()">
-            PROBLEM TO SERVICE
-          </h1>
-          <p class="text-xs md:text-sm text-[#86868b] mt-1 font-normal">
-            Describe what happened in plain German or English.
-          </p>
-        </div>
-      </div>
-
-      <!-- Apple Stepper Progress -->
-      <div class="flex items-center justify-between gap-3 mb-7 px-1 text-xs font-medium">
-        <div id="step1Indicator" class="flex items-center gap-2 text-[#0071e3]">
-          <span class="w-5 h-5 rounded-full bg-[#0071e3] text-white text-[11px] flex items-center justify-center font-bold">1</span>
-          <span class="font-semibold">Describe</span>
-        </div>
-        <div class="flex-1 h-px bg-[#e5e5ea] mx-2"></div>
-        <div id="step2Indicator" class="flex items-center gap-2 text-[#86868b]">
-          <span class="w-5 h-5 rounded-full bg-[#e8e8ed] text-[#86868b] text-[11px] flex items-center justify-center font-bold">2</span>
-          <span>Clarify</span>
-        </div>
-        <div class="flex-1 h-px bg-[#e5e5ea] mx-2"></div>
-        <div id="step3Indicator" class="flex items-center gap-2 text-[#86868b]">
-          <span class="w-5 h-5 rounded-full bg-[#e8e8ed] text-[#86868b] text-[11px] flex items-center justify-center font-bold">3</span>
-          <span>Resolved</span>
-        </div>
-      </div>
-
-      <!-- Intake Form View -->
-      <div id="intakeView">
-        <label class="block text-xs font-semibold text-[#86868b] uppercase tracking-wider mb-2">
-          Describe Your Situation
-        </label>
-        
-        <div class="relative">
-          <textarea 
-            id="probInput"
-            rows="4"
-            class="apple-textarea w-full p-4 text-sm leading-relaxed placeholder-[#86868b] resize-none"
-            placeholder="Describe what happened in plain German or English..."
-          ></textarea>
-        </div>
-
-        <!-- Dictation & Actions bar -->
-        <div class="flex items-center justify-between mt-3">
-          <button 
-            id="voiceBtn"
-            onclick="toggleVoiceSim()"
-            class="apple-pill flex items-center gap-2.5 px-3.5 py-1.5 text-xs font-medium cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5 text-[#0071e3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"/>
-            </svg>
-            <span id="voiceText">Voice Dictation</span>
-
-            <!-- Subtle Soundwave bars -->
-            <div class="flex items-center gap-0.5 h-3.5 ml-0.5">
-              <span class="wave-bar h-2"></span>
-              <span class="wave-bar h-3.5"></span>
-              <span class="wave-bar h-2.5"></span>
-              <span class="wave-bar h-3"></span>
-            </div>
-          </button>
-        </div>
-
-        <!-- Sample Scenarios (Clean Collapsible) -->
-        <div class="mt-4">
-          <button 
-            type="button" 
-            onclick="togglePreviewScenarios()" 
-            class="text-xs font-semibold text-[#0071e3] hover:text-[#0077ed] transition-colors flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0"
-          >
-            <span id="previewToggleIcon">▶</span>
-            <span>Sample Scenarios</span>
-          </button>
-
-          <div id="previewScenariosList" class="hidden flex-wrap gap-2 mt-3 pt-3 border-t border-[#e5e5ea]">
-            <button onclick="fillScenario('My landlord kept my 1800 Euro Kaution deposit after 8 months and stopped answering emails.')" class="apple-pill px-3.5 py-1.5 text-xs font-medium cursor-pointer">
-              🏠 Landlord kept Kaution deposit
-            </button>
-            <button onclick="fillScenario('Sudden blackout across our street in Berlin, no streetlights or power.')" class="apple-pill px-3.5 py-1.5 text-xs font-medium cursor-pointer">
-              ⚡ Power blackout on street
-            </button>
-            <button onclick="fillScenario('Student visa expires in 10 days and zero appointments on the LEA portal.')" class="apple-pill px-3.5 py-1.5 text-xs font-medium cursor-pointer">
-              🏛️ Student visa expires soon
-            </button>
-            <button onclick="fillScenario('I smell gas in the basement hallway and it is getting very strong.')" class="apple-pill px-3.5 py-1.5 text-xs font-medium cursor-pointer text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100">
-              🚨 Gas smell in basement
-            </button>
-          </div>
-        </div>
-
-        <!-- Apple Primary Submit Button -->
-        <div class="mt-7">
-          <button 
-            id="submitBtn"
-            onclick="executeTriage()"
-            class="apple-btn-primary w-full py-3.5 px-6 font-semibold text-sm tracking-tight flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-          >
-            <span>Analyse &amp; Route Problem</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Clean Apple Loading State -->
-      <div id="loadingView" class="hidden py-10 text-center">
-        <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#0071e3]/10 text-[#0071e3] mb-3">
-          <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg>
-        </div>
-        <p class="text-sm font-semibold text-[#1d1d1f]">Analysing problem details...</p>
-        <p class="text-xs text-[#86868b] mt-1">Connecting to official statutory bodies</p>
-      </div>
-
-      <!-- Results View -->
-      <div id="resultsView" class="hidden pt-2">
-        <!-- Banner -->
-        <div id="resultBanner" class="p-4 rounded-2xl border mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fbfbfd] border-[#e5e5ea]">
-          <div class="flex items-center gap-2.5">
-            <span id="urgencyBadge" class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"></span>
-            <span id="domainBadge" class="text-sm font-bold text-[#1d1d1f]"></span>
-          </div>
-          <div class="flex items-center gap-2 text-xs text-[#86868b] font-medium">
-            <span>Confidence:</span>
-            <span id="confidenceText" class="text-[#1d1d1f] font-bold"></span>
-          </div>
-        </div>
-
-        <!-- Issue -->
-        <div class="mb-5">
-          <span class="text-xs font-semibold text-[#86868b] uppercase tracking-wider block mb-1">Diagnosed Issue</span>
-          <p id="issueSummary" class="text-sm text-[#1d1d1f] leading-relaxed bg-[#fbfbfd] p-4 rounded-xl border border-[#e5e5ea]"></p>
-        </div>
-
-        <!-- Services -->
-        <div class="mb-5">
-          <span class="text-xs font-semibold text-[#86868b] uppercase tracking-wider block mb-2">Verified Official Support</span>
-          <div id="servicesContainer" class="space-y-2"></div>
-        </div>
-
-        <!-- Checklist -->
-        <div class="mb-6">
-          <span class="text-xs font-semibold text-[#86868b] uppercase tracking-wider block mb-1.5">Action Plan</span>
-          <div id="checklistContainer" class="space-y-1.5 text-xs text-[#1d1d1f] bg-[#fbfbfd] p-4 rounded-xl border border-[#e5e5ea]"></div>
-        </div>
-
-        <!-- Reset Button -->
-        <button 
-          onclick="resetForm()"
-          class="apple-pill w-full py-2.5 px-4 text-xs font-medium cursor-pointer"
-        >
-          ← Start New Query
-        </button>
-      </div>
-
+    <div class="cta-banner">
+      <h2>Have a problem right now?</h2>
+      <p>Describe your issue and get a tailored step-by-step action plan in seconds.</p>
+      <a href="/triage" class="btn">🔍 Launch Triage Engine</a>
     </div>
-  </main>
+  </div>
+</section>
 
-  <!-- Scripts -->
-  <script>
-    // ── 1. The Dope Scramble Text Effect ─────────────────────────────────────────
-    const titleEl = document.getElementById('scrambleTitle');
-    const originalText = "PROBLEM TO SERVICE";
-    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+    <div class="cta-banner">
+      <h2>Have a problem right now?</h2>
+      <p>Describe your issue and get a tailored step-by-step action plan in seconds.</p>
+      <a href="/triage" class="btn">🔍 Launch Triage Engine</a>
+    </div>
+  </div>
+</section>
 
-    function runScramble() {
-      let iteration = 0;
-      clearInterval(titleEl._interval);
-      titleEl._interval = setInterval(() => {
-        titleEl.innerText = originalText
-          .split("")
-          .map((letter, index) => {
-            if (index < iteration) {
-              return originalText[index];
-            }
-            return glyphs[Math.floor(Math.random() * glyphs.length)];
-          })
-          .join("");
-
-        if (iteration >= originalText.length) {
-          clearInterval(titleEl._interval);
-        }
-        iteration += 0.5;
-      }, 25);
-    }
-    // Run on page load
-    runScramble();
-
-    // ── 2. Autofill Helper & Toggle ────────────────────────────────────────────
-    function fillScenario(text) {
-      const input = document.getElementById('probInput');
-      input.value = text;
-      input.focus();
-    }
-
-    function togglePreviewScenarios() {
-      const el = document.getElementById('previewScenariosList');
-      const icon = document.getElementById('previewToggleIcon');
-      const isHidden = el.classList.contains('hidden');
-      if (isHidden) {
-        el.classList.remove('hidden');
-        el.classList.add('flex');
-        icon.textContent = '▼';
-      } else {
-        el.classList.add('hidden');
-        el.classList.remove('flex');
-        icon.textContent = '▶';
-      }
-    }
-
-    // ── 3. Voice Dictation Toggle ───────────────────────────────────────────────
-    let isListening = false;
-    function toggleVoiceSim() {
-      isListening = !isListening;
-      const text = document.getElementById('voiceText');
-      const btn = document.getElementById('voiceBtn');
-      if (isListening) {
-        text.innerText = "Listening...";
-        btn.classList.add("border-[#0071e3]", "is-listening");
-      } else {
-        text.innerText = "Voice Dictation";
-        btn.classList.remove("border-[#0071e3]", "is-listening");
-      }
-    }
-
-    // ── 4. Ctrl + Enter shortcut ────────────────────────────────────────────────
-    document.getElementById('probInput').addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        executeTriage();
-      }
-    });
-
-    // ── 5. Real Triage API Call ─────────────────────────────────────────────────
-    async function executeTriage() {
-      const input = document.getElementById('probInput').value.trim();
-      if (!input) {
-        alert("Please describe a situation or select a quick scenario!");
-        return;
-      }
-
-      document.getElementById('intakeView').classList.add('hidden');
-      document.getElementById('loadingView').classList.remove('hidden');
-      document.getElementById('step2Indicator').className = "flex items-center gap-2 text-[#0071e3] font-semibold";
-
-      try {
-        const response = await fetch('/api/triage/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ problem_description: input })
-        });
-
-        if (!response.ok) throw new Error("API error: " + response.status);
-        const data = await response.json();
-        renderResults(data);
-      } catch (err) {
-        alert("Inference error: " + err.message);
-        resetForm();
-      }
-    }
-
-    function renderResults(data) {
-      document.getElementById('loadingView').classList.add('hidden');
-      document.getElementById('resultsView').classList.remove('hidden');
-      document.getElementById('step3Indicator').className = "flex items-center gap-2 text-[#0071e3] font-semibold";
-
-      const urgencyBadge = document.getElementById('urgencyBadge');
-      const domainBadge = document.getElementById('domainBadge');
-      const banner = document.getElementById('resultBanner');
-
-      domainBadge.innerText = data.domain || "Legal / Civic Issue";
-      urgencyBadge.innerText = data.urgency || "MEDIUM";
-
-      if (data.is_emergency || data.urgency === 'CRITICAL_EMERGENCY') {
-        banner.className = "p-4 rounded-2xl border mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-rose-50 border-rose-200";
-        urgencyBadge.className = "px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-600 text-white";
-      } else {
-        banner.className = "p-4 rounded-2xl border mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fbfbfd] border-[#e5e5ea]";
-        urgencyBadge.className = "px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#0071e3]/10 text-[#0071e3]";
-      }
-
-      document.getElementById('confidenceText').innerText = (data.confidence_score || 94) + '%';
-      document.getElementById('issueSummary').innerText = data.specific_issue || "No summary provided.";
-
-      // Services
-      const servicesBox = document.getElementById('servicesContainer');
-      servicesBox.innerHTML = '';
-      if (data.recommended_services && data.recommended_services.length > 0) {
-        data.recommended_services.forEach(s => {
-          const div = document.createElement('div');
-          div.className = "p-3.5 rounded-xl bg-white border border-[#e5e5ea] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5";
-          div.innerHTML = `
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-semibold text-[#1d1d1f]">${s.name}</span>
-                ${s.is_free ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200">Free Service</span>' : ''}
-              </div>
-              <p class="text-xs text-[#86868b] mt-0.5">${s.role}</p>
-              ${s.phone ? `<p class="text-xs font-mono text-[#0071e3] mt-0.5">☎ ${s.phone}</p>` : ''}
-            </div>
-            ${s.official_link ? `
-              <a href="${s.official_link}" target="_blank" rel="noopener" class="apple-pill px-3.5 py-1.5 text-xs font-semibold text-[#0071e3] hover:text-[#0077ed] self-start sm:self-auto flex items-center gap-1">
-                Official Portal ↗
-              </a>
-            ` : ''}
-          `;
-          servicesBox.appendChild(div);
-        });
-      }
-
-      // Checklist
-      const checklistBox = document.getElementById('checklistContainer');
-      checklistBox.innerHTML = '';
-      if (data.action_checklist && data.action_checklist.length > 0) {
-        data.action_checklist.forEach(step => {
-          const div = document.createElement('label');
-          div.className = "flex items-start gap-2 cursor-pointer hover:text-[#0071e3] py-0.5";
-          div.innerHTML = `
-            <input type="checkbox" class="mt-0.5 rounded border-[#d2d2d7] text-[#0071e3] focus:ring-0">
-            <span>${step}</span>
-          `;
-          checklistBox.appendChild(div);
-        });
-      }
-    }
-
-    function resetForm() {
-      document.getElementById('resultsView').classList.add('hidden');
-      document.getElementById('loadingView').classList.add('hidden');
-      document.getElementById('intakeView').classList.remove('hidden');
-      document.getElementById('step2Indicator').className = "flex items-center gap-2 text-[#86868b] font-medium";
-      document.getElementById('step3Indicator').className = "flex items-center gap-2 text-[#86868b] font-medium";
-      document.getElementById('probInput').value = '';
-    }
-  </script>
+<footer id="p2s-footer"></footer>
+<div id="toast"></div>
+<script src="/static/nav.js"></script>
+<script>
+  fetch('/api/stats/summary').then(r=>r.json()).then(d=>{
+    document.getElementById('stat-total').textContent = d.total_sessions ?? '0';
+  }).catch(()=>{});
+</script>
 </body>
 </html>
