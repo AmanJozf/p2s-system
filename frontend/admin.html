@@ -279,11 +279,34 @@
   </div>
 </div>
 
-<footer id="p2s-footer"></footer>
+<footer id="p2s-footer">P2S — Problem to Service · MSc Thesis · Emergency: 112 · Medical On-Call: 116 117</footer>
 <div id="toast"></div>
-<script src="/static/nav.js"></script>
 <script>
-const domainIcons = { Housing:'🏠', IT:'💻', Appliances:'⚙️' };
+function showToast(msg, duration = 3000) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function domainTag(d) {
+  const icons = {
+    'Facility & Building Emergencies': '🏢',
+    'Tenancy & Housing Law':           '🏠',
+    'Health & Medical Care':           '🏥',
+    'Bureaucracy & Immigration':       '🏛️',
+    'Utilities & Energy Crises':       '⚡',
+    'Consumer Protection & Contracts': '🛡️',
+    'IT, Telecom & Connectivity':      '💻',
+    'Home Appliances & Craftspeople':  '🔧'
+  };
+  return `<span class="tag tag-brand">${icons[d] || '📂'} ${d}</span>`;
+}
 
 function switchPanel(name, btn) {
   document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));

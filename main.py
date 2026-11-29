@@ -4,11 +4,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 import os
-import httpx
 
 from backend.schemas import ProblemRequest, ClarificationRequest, TriageResponse
 from backend.triage_engine import triage_initial_problem, triage_clarification
-from backend.llm_providers import LLMError, OllamaProvider, get_provider, get_active_name, set_active
+from backend.llm_providers import LLMError, get_provider, get_active_name, set_active
 from backend.knowledge_base import SERVICES_DATABASE
 from backend.database import init_db, log_session, get_stats, clear_sessions, add_service_db
 
@@ -40,15 +39,9 @@ if os.path.exists(static_dir):
 
 # ── Frontend page routes ──────────────────────────────────────────────────────
 PAGES = {
-    "/":          os.path.join(BASE_DIR, "frontend", "index.html"),
-    "/triage":    os.path.join(BASE_DIR, "frontend", "triage.html"),
-    "/services":  os.path.join(BASE_DIR, "frontend", "services.html"),
-    "/dashboard": os.path.join(BASE_DIR, "frontend", "dashboard.html"),
-    "/history":   os.path.join(BASE_DIR, "frontend", "history.html"),
-    "/about":     os.path.join(BASE_DIR, "frontend", "about.html"),
-    "/admin":     os.path.join(BASE_DIR, "frontend", "admin.html"),
-    "/preview":   os.path.join(BASE_DIR, "frontend", "preview.html"),
-    "/preview2":  os.path.join(BASE_DIR, "frontend", "preview2.html"),
+    "/":      os.path.join(BASE_DIR, "frontend", "index.html"),
+    "/about": os.path.join(BASE_DIR, "frontend", "about.html"),
+    "/admin": os.path.join(BASE_DIR, "frontend", "admin.html"),
 }
 
 for route, filepath in PAGES.items():
