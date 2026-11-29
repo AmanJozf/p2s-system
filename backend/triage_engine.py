@@ -25,7 +25,7 @@ HEALTH = "Health & Medical Care"
 # "brand new laptop" or "fire safety inspection".
 _F = re.IGNORECASE | re.UNICODE
 EMERGENCY_PATTERNS = [
-    (re.compile(r"\b(gas\s*leak\w*|gas\s+smell\w*|smell(?:s|ing|ed)?\s+(?:of\s+)?gas|gas\s+(?:is\s+)?leaking|gasgeruch|gasaustritt|rieche\s+gas|riecht\s+(?:es\s+)?nach\s+gas|gas\s*geruch)\b", _F),
+    (re.compile(r"\b(gas\s*leak\w*|gas\s+smell\w*|smell(?:s|ing|ed)?\s+(?:\w+\s+){0,2}(?:of\s+)?gas|gas\s+(?:is\s+)?leaking|gasgeruch|gasaustritt|rieche\s+(?:\w+\s+){0,2}gas|riecht\s+(?:\w+\s+){0,3}nach\s+gas|gas\s*geruch)\b", _F),
      "Gas Leak Hazard", FACILITY,
      "Evacuate immediately! Do not touch light switches or flames, open windows on your way out, and call the NBB gas emergency line (030 7872 72) or 112 from outside."),
     (re.compile(r"\b(carbon\s+monoxide|kohlenmonoxid|co[\s-]+(?:alarm|detector|melder|warner))\b", _F),
@@ -174,6 +174,10 @@ def _clean_confidence(value, default=85) -> int:
         return default
 
 
+def _clean_urgency(value) -> str:
+    return value if value in ("Low", "Medium", "High") else "Medium"
+
+
 def _llm_danger_response(session_id, data, provider) -> TriageResponse:
     return _emergency_response(
         session_id,
@@ -243,7 +247,7 @@ def triage_initial_problem(problem_text: str, provider_name: str | None = None, 
     domain = _clean_domain(data.get("domain"))
 
     # Clean & deduplicate suggested options
-    raw_options = data.get("suggested_options", []) if status == "needs_clarification" else []
+    raw_options = (data.get("suggested_options") or []) if status == "needs_clarification" else []
     cleaned_options = []
     seen = set()
     for opt in raw_options:
@@ -256,7 +260,7 @@ def triage_initial_problem(problem_text: str, provider_name: str | None = None, 
         session_id=session_id,
         status=status,
         domain=domain,
-        urgency=data.get("urgency") or "Medium",
+        urgency=_clean_urgency(data.get("urgency")),
         confidence_score=_clean_confidence(data.get("confidence_score")),
         matching_method=f"Vector Semantic Retrieval (RAG) + {provider.label}",
         provider=provider.label,
@@ -264,18 +268,20 @@ def triage_initial_problem(problem_text: str, provider_name: str | None = None, 
         specific_issue=data.get("specific_issue") or "Citizen Support Request",
         follow_up_question=data.get("follow_up_question") if status == "needs_clarification" else None,
         suggested_options=cleaned_options,
-        action_checklist=data.get("action_checklist", []) if status == "resolved" else [],
+        action_checklist=(data.get("action_checklist") or []) if status == "resolved" else [],
         recommended_services=match_services_for_domain(domain, retrieved_services) if status == "resolved" else [],
     )
 
 
 def triage_clarification(req: ClarificationRequest, provider_name: str | None = None) -> TriageResponse:
     # The clarification answer can reveal danger too ("...and I can smell gas now")
-    issue, notice, g_domain = check_emergency_guardrail(f"{req.original_problem} {req.user_answer}")
+    combined_query = f"{req.original_problem} {req.user_answer}"
+    issue, notice, g_domain = check_emergency_guardrail(combined_query)
     if issue:
         return _emergency_response(req.session_id, issue, notice, g_domain,
                                    method="Safety guardrail (rule-based, layer 1)", provider="guardrail")
 
+    retrieved_services = search_similar_services(combined_query, top_k=3)
     provider = get_provider(provider_name)
     language = req.language or "en"
     lang_instruction = "Respond in German (Deutsch). Write specific_issue and action_checklist in natural, clear German." if language == "de" else "Respond in English."
@@ -286,7 +292,30 @@ def triage_clarification(req: ClarificationRequest, provider_name: str | None = 
         f'{lang_instruction}\n\n'
         "The problem is now clarified. Give the final diagnosis and a 3-4 step plan as the JSON object."
     )
-    data = provider.generate_json(prompt, system=SYSTEM_PROMPT, schema=CLARIFY_SCHEMA)
+    try:
+        data = provider.generate_json(prompt, system=SYSTEM_PROMPT, schema=CLARIFY_SCHEMA)
+    except Exception:
+        top = retrieved_services[0] if retrieved_services else {"domain": "Health & Medical Care", "name": "115 Berlin Bürgertelefon", "role": "Berlin Public Service Portal"}
+        fallback_domain = top.get("domain", "Health & Medical Care")
+        return TriageResponse(
+            session_id=req.session_id,
+            status="resolved",
+            domain=fallback_domain,
+            urgency="Medium",
+            confidence_score=88,
+            matching_method="Grounded Semantic Vector Match (Clarification Fallback)",
+            provider="P2S Fallback Engine",
+            is_emergency=False,
+            specific_issue=f"Clarified Support Request: {req.user_answer[:60]}" if language != "de" else f"Geklärtes Anliegen: {req.user_answer[:60]}",
+            follow_up_question=None,
+            suggested_options=[],
+            action_checklist=[
+                f"Contact verified service: {top['name']} ({top.get('role', 'Official Berlin portal')})." if language != "de" else f"Wenden Sie sich an: {top['name']} ({top.get('role', 'Offizielle Berliner Stelle')}).",
+                "Keep all relevant documentation, contracts, or notices handy." if language != "de" else "Halten Sie alle relevanten Dokumente und Nachweise bereit.",
+                "Call 115 (Berlin Citizen Service) or 116 117 for urgent health queries." if language != "de" else "Wählen Sie das Bürgertelefon 115 oder bei gesundheitlichen Fragen den Bereitschaftsdienst 116 117.",
+            ],
+            recommended_services=match_services_for_domain(fallback_domain, retrieved_services),
+        )
 
     if data.get("immediate_danger") is True:
         return _llm_danger_response(req.session_id, data, provider)
@@ -296,7 +325,7 @@ def triage_clarification(req: ClarificationRequest, provider_name: str | None = 
         session_id=req.session_id,
         status="resolved",
         domain=domain,
-        urgency=data.get("urgency") or "Medium",
+        urgency=_clean_urgency(data.get("urgency")),
         confidence_score=_clean_confidence(data.get("confidence_score")),
         matching_method="LLM intent classification + verified service lookup",
         provider=provider.label,
@@ -304,6 +333,6 @@ def triage_clarification(req: ClarificationRequest, provider_name: str | None = 
         specific_issue=data.get("specific_issue") or "Diagnosed Issue",
         follow_up_question=None,
         suggested_options=[],
-        action_checklist=data.get("action_checklist", []),
-        recommended_services=match_services_for_domain(domain),
+        action_checklist=(data.get("action_checklist") or []),
+        recommended_services=match_services_for_domain(domain, retrieved_services),
     )

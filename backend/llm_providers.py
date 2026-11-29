@@ -38,7 +38,7 @@ class GeminiProvider:
         self.model = model
         self.client = genai.Client(
             api_key=os.getenv("GEMINI_API_KEY"),
-            http_options=types.HttpOptions(timeout=60_000),
+            http_options=types.HttpOptions(timeout=12_000),
         )
 
     @property
@@ -48,34 +48,29 @@ class GeminiProvider:
     def generate_json(self, prompt: str, system: str = "", schema: dict | None = None) -> dict:
         contents = f"{system}\n\n{prompt}" if system else prompt
         last_err = None
-        # Fallback cascade to avoid 503 "model high demand" traffic spikes
+        # Bounded fallback cascade so total latency stays well below Vercel's 30s limit
         candidate_models = [self.model]
-        for m in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash"]:
+        for m in ["gemini-2.5-flash-lite", "gemini-2.5-flash"]:
             if m not in candidate_models:
                 candidate_models.append(m)
 
-        for model_name in candidate_models:
-            for attempt in range(2):
-                try:
-                    resp = self.client.models.generate_content(
-                        model=model_name,
-                        contents=contents,
-                        config=self._types.GenerateContentConfig(
-                            response_mime_type="application/json",
-                            temperature=0.2,
-                        ),
-                    )
-                    return json.loads(resp.text)
-                except json.JSONDecodeError as e:
-                    last_err = e
-                    break
-                except Exception as e:
-                    last_err = e
-                    msg = str(e)
-                    # If 503 unavailable or 429 quota, failover immediately to next model
-                    if any(code in msg for code in ("503", "UNAVAILABLE", "504", "DEADLINE", "429", "RESOURCE_EXHAUSTED")):
-                        break
-                    break
+        start_time = time.monotonic()
+        for model_name in candidate_models[:3]:
+            if time.monotonic() - start_time > 20.0:
+                break
+            try:
+                resp = self.client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=self._types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.2,
+                    ),
+                )
+                return json.loads(resp.text)
+            except Exception as e:
+                last_err = e
+                continue
 
         # Fallback to local Ollama if installed and running
         try:

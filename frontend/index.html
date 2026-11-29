@@ -908,6 +908,15 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function isSafeHttpUrl(url) {
+      return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+    }
+
     function renderClarification(data) {
       document.getElementById('loadingView').classList.add('hidden');
       document.getElementById('clarifyView').classList.remove('hidden');
@@ -926,7 +935,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = "w-full text-left p-3.5 rounded-xl bg-white border border-[#e5e5ea] hover:border-[#0071e3] hover:bg-[#f0f5ff]/60 text-sm font-medium text-[#1d1d1f] transition-all cursor-pointer flex items-center justify-between gap-2";
-          btn.innerHTML = `<span>${opt}</span><span class="text-xs text-[#86868b]">→</span>`;
+          btn.innerHTML = `<span>${escapeHtml(opt)}</span><span class="text-xs text-[#86868b]">→</span>`;
           btn.onclick = () => {
             document.querySelectorAll('#clarifyOptions button').forEach(b => {
               b.classList.remove('border-[#0071e3]', 'bg-[#f0f5ff]');
@@ -1020,37 +1029,49 @@
         data.recommended_services.forEach(s => {
           const div = document.createElement('div');
           div.className = "p-3.5 rounded-xl bg-white border border-[#e5e5ea] flex flex-col gap-2.5";
-          const phoneNum = s.phone || (s.official_link && s.official_link.startsWith('tel:') ? s.official_link.replace('tel:', '') : null);
+          const rawLink = (s.official_link || '').trim();
+          const phoneNum = s.phone || (rawLink.startsWith('tel:') ? rawLink.replace('tel:', '') : null);
           const cleanTel = phoneNum ? phoneNum.replace(/[^+\d]/g, '') : '';
+          const safeName = escapeHtml(s.name);
+          const safeRole = escapeHtml(s.role);
+          const safePhone = phoneNum ? escapeHtml(phoneNum) : '';
+
+          let linkHtml = '';
+          if (isSafeHttpUrl(rawLink)) {
+            linkHtml = `<a href="${escapeHtml(rawLink)}" target="_blank" rel="noopener noreferrer" class="apple-pill px-3.5 py-1.5 text-xs font-semibold text-[#0071e3] hover:text-[#0077ed] flex items-center gap-1">Official Portal ↗</a>`;
+          } else if (rawLink && !rawLink.startsWith('tel:')) {
+            linkHtml = `<span class="text-xs text-[#6e6e73] bg-[#f5f5f7] border border-[#e5e5ea] px-3 py-1.5 rounded-full">${escapeHtml(rawLink)}</span>`;
+          }
+
           div.innerHTML = `
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-semibold text-[#1d1d1f]">${s.name}</span>
+                  <span class="text-sm font-semibold text-[#1d1d1f]">${safeName}</span>
                   ${s.is_free ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200">Free Service</span>' : ''}
                   ${phoneNum ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 inline-flex items-center gap-1"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>Phone Hotline</span>' : ''}
                 </div>
-                <p class="text-xs text-[#86868b] mt-0.5">${s.role}</p>
+                <p class="text-xs text-[#86868b] mt-0.5">${safeRole}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 ${phoneNum ? `
-                  <a href="tel:${cleanTel}" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0071e3] text-white hover:bg-[#0077ed] transition-colors flex items-center gap-1.5">
+                  <a href="tel:${escapeHtml(cleanTel)}" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0071e3] text-white hover:bg-[#0077ed] transition-colors flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                    Call ${phoneNum}
+                    Call ${safePhone}
                   </a>
-                  <button type="button" onclick="copyPhone(this, '${phoneNum}')" class="apple-pill px-3 py-1.5 text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                  <button type="button" data-phone="${safePhone}" class="copy-phone-btn apple-pill px-3 py-1.5 text-xs font-medium cursor-pointer flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 text-[#86868b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                     Copy
                   </button>
                 ` : ''}
-                ${s.official_link && !s.official_link.startsWith('tel:') ? `
-                  <a href="${s.official_link}" target="_blank" rel="noopener" class="apple-pill px-3.5 py-1.5 text-xs font-semibold text-[#0071e3] hover:text-[#0077ed] flex items-center gap-1">
-                    Official Portal ↗
-                  </a>
-                ` : ''}
+                ${linkHtml}
               </div>
             </div>
           `;
+          const copyBtn = div.querySelector('.copy-phone-btn');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', () => copyPhone(copyBtn, phoneNum));
+          }
           servicesBox.appendChild(div);
         });
       }
@@ -1064,7 +1085,7 @@
           div.className = "flex items-start gap-2 cursor-pointer hover:text-[#0071e3] py-0.5";
           div.innerHTML = `
             <input type="checkbox" class="mt-0.5 rounded border-[#d2d2d7] text-[#0071e3] focus:ring-0">
-            <span>${step}</span>
+            <span>${escapeHtml(step)}</span>
           `;
           checklistBox.appendChild(div);
         });

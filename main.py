@@ -1,8 +1,8 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 import os
 
 from backend.schemas import ProblemRequest, ClarificationRequest, TriageResponse
@@ -31,6 +31,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 # ── Static files ──────────────────────────────────────────────────────────────
 static_dir = os.path.join(BASE_DIR, "frontend", "static")
@@ -62,10 +71,10 @@ def start_triage(request: ProblemRequest):
         return result
     except LLMError as e:
         raise HTTPException(status_code=503, detail=str(e))
-    except Exception as e:
+    except Exception:
         import traceback
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Triage engine error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal triage engine error. Please try again.")
 
 @app.post("/api/triage/answer", response_model=TriageResponse, tags=["Triage"])
 def answer_clarification(request: ClarificationRequest):
@@ -76,10 +85,10 @@ def answer_clarification(request: ClarificationRequest):
         return result
     except LLMError as e:
         raise HTTPException(status_code=503, detail=str(e))
-    except Exception as e:
+    except Exception:
         import traceback
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Triage engine error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal triage engine error. Please try again.")
 
 # ── Services Endpoint ─────────────────────────────────────────────────────────
 @app.get("/api/services", tags=["Services"])
@@ -95,11 +104,20 @@ def get_stats_summary():
 
 # ── Admin Endpoints ───────────────────────────────────────────────────────────
 class ServicePayload(BaseModel):
-    name: str
-    domain: str
-    role: str
-    official_link: str
+    name: str = Field(..., min_length=2, max_length=200)
+    domain: str = Field(..., min_length=2, max_length=120)
+    role: str = Field(..., min_length=2, max_length=500)
+    official_link: str = Field(..., min_length=2, max_length=500)
     is_free: bool = True
+
+    @field_validator("official_link")
+    @classmethod
+    def validate_safe_link(cls, v: str) -> str:
+        cleaned = v.strip()
+        lower = cleaned.lower()
+        if lower.startswith(("javascript:", "data:", "vbscript:")):
+            raise ValueError("Unsupported or unsafe URI scheme in official_link.")
+        return cleaned
 
 @app.post("/api/admin/services", tags=["Admin"])
 def admin_add_service(payload: ServicePayload):
@@ -116,8 +134,10 @@ def admin_add_service(payload: ServicePayload):
             "is_free": payload.is_free
         })
         return {"status": "added", "service": payload.name}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Failed to save service.")
 
 @app.delete("/api/admin/sessions", tags=["Admin"])
 def admin_clear_sessions():

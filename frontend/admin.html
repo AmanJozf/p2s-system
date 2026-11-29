@@ -294,6 +294,15 @@ function showToast(msg, duration = 3000) {
   setTimeout(() => t.classList.remove('show'), duration);
 }
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function isSafeHttpUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+}
+
 function domainTag(d) {
   const icons = {
     'Facility & Building Emergencies': '🏢',
@@ -305,7 +314,7 @@ function domainTag(d) {
     'IT, Telecom & Connectivity':      '💻',
     'Home Appliances & Craftspeople':  '🔧'
   };
-  return `<span class="tag tag-brand">${icons[d] || '📂'} ${d}</span>`;
+  return `<span class="tag tag-brand">${icons[d] || '📂'} ${escapeHtml(d)}</span>`;
 }
 
 function switchPanel(name, btn) {
@@ -325,12 +334,19 @@ async function loadServices() {
     let rows = '';
     for (const [domain, svcs] of Object.entries(data.services)) {
       svcs.forEach((s,i) => {
+        const rawLink = (s.official_link || '').trim();
+        let actionCell = '<span class="tag tag-neutral">Notice</span>';
+        if (isSafeHttpUrl(rawLink)) {
+          actionCell = `<a href="${escapeHtml(rawLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Open ↗</a>`;
+        } else if (rawLink.startsWith('tel:')) {
+          actionCell = `<a href="${escapeHtml(rawLink)}" class="btn btn-sm btn-ghost">Call</a>`;
+        }
         rows += `<tr>
-          <td><strong>${s.name}</strong></td>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
           <td>${domainTag(domain)}</td>
           <td><span class="tag ${s.is_free?'tag-success':'tag-neutral'}">${s.is_free?'Free':'Paid'}</span></td>
-          <td style="font-size:.78rem;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.official_link}</td>
-          <td><button class="btn btn-sm btn-ghost">Edit</button></td>
+          <td style="font-size:.78rem;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(rawLink)}</td>
+          <td>${actionCell}</td>
         </tr>`;
       });
     }
@@ -380,7 +396,14 @@ async function loadConfig() {
       document.getElementById('cfg-provider').value = pRes.active;
     }
     if (pRes.gemini_model) {
-      document.getElementById('cfg-model').value = pRes.gemini_model;
+      const geminiSel = document.getElementById('cfg-model');
+      if (!Array.from(geminiSel.options).some(o => o.value === pRes.gemini_model)) {
+        const opt = document.createElement('option');
+        opt.value = pRes.gemini_model;
+        opt.textContent = pRes.gemini_model;
+        geminiSel.appendChild(opt);
+      }
+      geminiSel.value = pRes.gemini_model;
     }
 
     const ollamaSelect = document.getElementById('cfg-ollama-model');
