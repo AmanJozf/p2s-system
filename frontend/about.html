@@ -101,8 +101,11 @@
 
         <!-- Research Question -->
         <section>
-          <h2 class="text-base font-bold text-[#1d1d1f] mb-2.5">Research Question</h2>
-          <blockquote class="p-4 rounded-2xl bg-[#fbfbfd] border border-[#e5e5ea] text-sm text-[#3a3a3c] italic leading-relaxed">
+          <h2 class="text-base font-bold text-[#1d1d1f] mb-2.5 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#0071e3]"></span>
+            Research Question
+          </h2>
+          <blockquote class="p-4 rounded-2xl bg-[#f0f5ff]/70 border border-[#d6e4ff] text-sm text-[#1d1d1f] italic leading-relaxed">
             "To what extent can a structured Large Language Model (LLM) pipeline reduce the cognitive burden on citizens when navigating administrative and technical support services — and how do Cloud vs. Local LLM architectures compare in accuracy, latency, and privacy?"
           </blockquote>
         </section>
@@ -138,12 +141,15 @@
 
         <!-- Methodology -->
         <section>
-          <h2 class="text-base font-bold text-[#1d1d1f] mb-3">Methodology</h2>
-          <ul class="space-y-2 text-sm text-[#3a3a3c] leading-relaxed list-disc pl-5">
-            <li><strong>Phase 1:</strong> Requirement gathering and domain taxonomy design across 8 Berlin Life Domains.</li>
-            <li><strong>Phase 2:</strong> Structured Output LLM pipeline with constrained JSON generation via Pydantic schemas.</li>
-            <li><strong>Phase 3:</strong> Benchmark evaluation — comparing Cloud (Gemini) vs Local (Ollama) on accuracy, latency, and privacy.</li>
-            <li><strong>Phase 4:</strong> Interactive triage UX — minimizing cognitive friction via guided clarification and direct hotline routing.</li>
+          <h2 class="text-base font-bold text-[#1d1d1f] mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Methodology
+          </h2>
+          <ul class="space-y-2.5 text-sm text-[#3a3a3c] leading-relaxed list-none pl-0">
+            <li class="flex items-start gap-2.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#f0f5ff] text-[#0071e3] border border-[#d6e4ff] shrink-0 mt-0.5">Phase 1</span><span>Requirement gathering and domain taxonomy design across 8 Berlin Life Domains.</span></li>
+            <li class="flex items-start gap-2.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#f0f5ff] text-[#0071e3] border border-[#d6e4ff] shrink-0 mt-0.5">Phase 2</span><span>Structured Output LLM pipeline with constrained JSON generation via Pydantic schemas.</span></li>
+            <li class="flex items-start gap-2.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#f0f5ff] text-[#0071e3] border border-[#d6e4ff] shrink-0 mt-0.5">Phase 3</span><span>Benchmark evaluation — comparing Cloud (Gemini) vs Local (Ollama) on accuracy, latency, and privacy.</span></li>
+            <li class="flex items-start gap-2.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 mt-0.5">Phase 4</span><span>Interactive triage UX — minimizing cognitive friction via guided clarification and direct hotline routing.</span></li>
           </ul>
         </section>
 
@@ -208,7 +214,10 @@
       <aside class="space-y-6 lg:sticky lg:top-6">
         <!-- Project Info Card -->
         <div class="apple-card p-5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d1d1f] pb-3 mb-3 border-b border-[#e5e5ea]">Project Info</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d1d1f] pb-3 mb-3 border-b border-[#e5e5ea] flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#0071e3]"></span>
+            Project Info
+          </h3>
           <div class="space-y-2.5 text-xs">
             <div class="flex justify-between items-center">
               <span class="text-[#86868b]">Project</span>
@@ -226,16 +235,15 @@
               <span class="text-[#86868b]">Version</span>
               <span class="font-semibold text-[#1d1d1f]">Prototype v0.1</span>
             </div>
-            <div class="flex justify-between items-center pt-1">
-              <span class="text-[#86868b]">API</span>
-              <a href="/docs" class="font-semibold text-[#0071e3] hover:underline">View Docs →</a>
-            </div>
           </div>
         </div>
 
         <!-- Domain Coverage Card -->
         <div class="apple-card p-5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d1d1f] pb-3 mb-3 border-b border-[#e5e5ea]">Domain Coverage (Berlin)</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d1d1f] pb-3 mb-3 border-b border-[#e5e5ea] flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Domain Coverage (Berlin)
+          </h3>
           <div class="space-y-2 text-xs">
             <div class="flex items-center justify-between py-1">
               <span class="font-medium text-[#1d1d1f]">1. Tenancy &amp; Housing</span>
