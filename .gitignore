@@ -10,6 +10,7 @@ venv/
 
 # Private Cheat Sheets & Notes
 PROJECT_QNA.txt
+PROJECT_QNA.docx
 test_scenarios.txt
 *.db
 *.sqlite3

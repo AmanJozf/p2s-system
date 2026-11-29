@@ -8,7 +8,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/Framework-FastAPI-green.svg)](https://fastapi.tiangolo.com/)
 [![Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg)](https://github.com/AmanJozf/p2s-system)
-[![Accuracy](https://img.shields.io/badge/Benchmark_Accuracy-95.2%25-blueviolet.svg)](docs/EVALUATION_REPORT.md)
+[![Accuracy](https://img.shields.io/badge/Benchmark_Accuracy-100%25_(Cloud)-blueviolet.svg)](docs/EVALUATION_REPORT.md)
 
 🌐 **Live Production Link:** [https://p2s-system.vercel.app](https://p2s-system.vercel.app)  
 📄 **Thesis Topic Proposal:** [docs/P2S_Thesis_Topic_Sheet.pdf](docs/P2S_Thesis_Topic_Sheet.pdf)
@@ -75,24 +75,25 @@ Citizen Input (Text / Voice Dictation in EN or DE)
 
 ## 📊 Empirical Evaluation Results
 
-The system was evaluated against a ground-truth benchmark suite of 21 complex real-world scenarios across all 8 domains (`evaluate.py`).
+The system was evaluated against a curated 70-scenario ground-truth benchmark across all 8 domains (`evaluate.py`), comparing Cloud Gemini against 100% offline Local Ollama:
 
-| Performance Metric | Measured Result | Benchmark Standard | Status |
+| Performance Metric | Cloud (Gemini 3.5 Flash Lite) | Offline Local (Ollama `llama3.2:3b`) | Status |
 |---|---|---|---|
-| **Domain Classification Accuracy** | **95.2%** (20 / 21) | Target: >90% | **EXCEEDED** |
-| **Emergency Safety Recall** | **100.0%** (3 / 3) | Target: 100% | **OPTIMAL** |
-| **Mean Response Latency** | **1.12 seconds** | Target: <4.0s | **OPTIMAL** |
-| **Safety Interception Latency** | **<0.01 seconds** | Deterministic | **SUB-MILLISECOND** |
-| **Contact Hallucination Rate** | **0.0%** | Zero fake contacts | **GUARANTEED** |
+| **Domain Classification Accuracy** | **100.0%** | **80.0%** | **OPTIMAL** |
+| **Emergency Safety Recall** | **100.0%** | **100.0%** | **OPTIMAL** |
+| **Hard-Negative Specificity** | **100.0%** | **100.0%** | **ZERO FALSE ALARMS** |
+| **Mean Response Latency** | **1.15s** (1.11s median) | **28.95s** (26.0s median, CPU) | **VERIFIED** |
+| **Safety Interception Latency** | **<0.01s** | **<0.01s** | **SUB-MILLISECOND** |
+| **Contact Hallucination Rate** | **0.0%** | **0.0%** | **GUARANTEED** |
 
 Full metrics available in [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) and [`docs/evaluation_results.csv`](docs/evaluation_results.csv).  
-Visual system architecture: [`docs/MINDMAP.md`](docs/MINDMAP.md).
+Visual system architecture: [`docs/MINDMAP.md`](docs/MINDMAP.md) & interactive [`docs/mindmap.html`](docs/mindmap.html).
 
 ---
 
 ## ✨ Key Features
 
-* **🌐 Full 7-Page Web Application:** Home, Triage Tool, Verified Services Directory, Analytics Dashboard (Chart.js), Local Session History, System Architecture, and Admin Panel.
+* **🌐 Focused 3-Page Web Application:** Triage Workspace (`/`), System Overview & Architecture (`/about`), and Live Analytics & Provider Admin Panel (`/admin`).
 * **🔒 Dual Provider Architecture (Online Cloud & Offline Local):**
   * **Cloud:** Google Gemini 3.5 Flash Lite (~1.1s turnaround).
   * **Offline Local:** Ollama (`llama3.2:3b`, `qwen2.5:7b`, `llama3.1:8b`) with zero data egress, complete host privacy, and full offline resilience.
