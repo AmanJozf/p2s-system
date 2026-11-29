@@ -1,229 +1,567 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>P2S System — Architectural Mind Map</title>
+  <link rel="icon" type="image/svg+xml" href="../frontend/static/p2s-logo.svg" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #0F172A;
-      color: #F8FAFC;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2.5rem 1.5rem;
+    :root {
+      --brand: #4F6EF7;
+      --brand-dark: #3A55D4;
+      --brand-light: #EEF1FE;
+      --paper: #FAF9F6;
+      --surface: #FFFFFF;
+      --ink: #18181B;
+      --ink-2: #3F3F46;
+      --muted: #71717A;
+      --rule: #E4E4E7;
     }
-    .header { text-align: center; margin-bottom: 2.5rem; }
-    .header h1 { font-size: 2.2rem; font-weight: 800; color: #818CF8; letter-spacing: -0.5px; }
-    .header p { color: #94A3B8; font-size: 1rem; margin-top: 6px; }
-    
-    .mindmap-container {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-      max-width: 1200px;
-      width: 100%;
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--paper); color: var(--ink);
     }
-    
-    /* Central Root Node */
-    .root-node {
-      background: linear-gradient(135deg, #4F46E5, #7C3AED);
-      border-radius: 16px;
-      padding: 1.75rem 2.5rem;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
-      border: 2px solid rgba(255, 255, 255, 0.15);
-      max-width: 500px;
-      margin: 0 auto;
-    }
-    .root-node h2 { font-size: 1.6rem; font-weight: 900; }
-    .root-node p { font-size: 0.9rem; opacity: 0.9; margin-top: 4px; }
+    body.mode-tree { overflow: hidden; }
+    body.mode-sheet { overflow-y: auto; }
 
-    /* Branches Grid */
-    .branches-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 1.5rem;
+    /* Top Toolbar */
+    .toolbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 50;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; gap: 14px;
     }
+    .tb-left { display: flex; align-items: center; gap: 11px; }
+    .logo-badge {
+      width: 34px; height: 34px; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .logo-badge svg { width: 34px; height: 34px; display: block; }
+    .tb-title h1 { font-size: 0.94rem; font-weight: 800; letter-spacing: -0.01em; }
+    .tb-title p { font-size: 0.72rem; color: var(--muted); }
 
-    .branch-card {
-      background: #1E293B;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 1.5rem;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    .tb-center { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 520px; justify-content: center; }
+    .view-switch {
+      display: inline-flex; background: #F4F4F5; padding: 3px;
+      border-radius: 8px; border: 1px solid var(--rule); flex-shrink: 0;
     }
-    .branch-card:hover {
-      border-color: #6366F1;
-      transform: translateY(-3px);
+    .view-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 12px; font-size: 0.76rem; font-weight: 700;
+      border-radius: 6px; cursor: pointer; transition: all 0.15s;
     }
+    .view-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
-    .branch-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 0.75rem;
+    .search-box {
+      width: 100%; max-width: 240px; padding: 6px 12px; border-radius: 8px;
+      border: 1px solid var(--rule); background: var(--paper);
+      font-size: 0.8rem; color: var(--ink); outline: none;
     }
-    .branch-1 { border-top: 4px solid #38BDF8; }
-    .branch-2 { border-top: 4px solid #EF4444; }
-    .branch-3 { border-top: 4px solid #10B981; }
-    .branch-4 { border-top: 4px solid #F59E0B; }
-    .branch-5 { border-top: 4px solid #8B5CF6; }
+    .search-box:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px rgba(79,110,247,0.12); }
 
-    .node-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
-    .node-item {
-      background: #0F172A;
-      border: 1px solid #1E293B;
-      padding: 0.6rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      color: #CBD5E1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .node-item strong { color: #F8FAFC; }
-
-    .footer-actions {
-      margin-top: 2.5rem;
-      display: flex;
-      gap: 1rem;
-    }
+    .tb-actions { display: flex; align-items: center; gap: 6px; }
     .btn {
-      background: #4F46E5;
-      color: #fff;
-      border: none;
-      padding: 10px 22px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
-      text-decoration: none;
-      transition: background 0.15s;
+      background: var(--surface); color: var(--ink-2); border: 1px solid var(--rule);
+      border-radius: 7px; padding: 6px 11px; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
     }
-    .btn:hover { background: #4338CA; }
+    .btn:hover { border-color: var(--ink); color: var(--ink); }
+    .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn.primary:hover { background: var(--brand); border-color: var(--brand); }
 
+    .tree-only { display: inline-flex; }
+    .sheet-only { display: none; }
+    body.mode-sheet .tree-only { display: none; }
+    body.mode-sheet .sheet-only { display: inline-flex; }
+
+    /* ================= TREE VIEW ================= */
+    #treeViewport {
+      position: fixed; top: 60px; left: 0; right: 0; bottom: 0;
+      overflow: hidden; cursor: grab;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, rgba(228, 228, 231, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(228, 228, 231, 0.55) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    #treeViewport.dragging { cursor: grabbing; }
+    body.mode-sheet #treeViewport { display: none; }
+
+    #stage { position: absolute; top: 0; left: 0; width: 1500px; height: 1000px; transform-origin: 0 0; }
+    svg#treeLinks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .tree-link { fill: none; stroke-width: 2; stroke-linecap: round; transition: stroke-opacity 0.2s, stroke-width 0.2s; }
+    .tree-link.dimmed { stroke-opacity: 0.12 !important; }
+    .tree-link.highlighted { stroke-width: 3; stroke-opacity: 1 !important; }
+
+    .t-node {
+      position: absolute; transform: translate(0, -50%);
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 8px; box-shadow: 0 2px 10px rgba(24, 24, 27, 0.05);
+      transition: opacity 0.2s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .t-node.dimmed { opacity: 0.2; }
+    .t-node.match { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(79,110,247,0.2); }
+
+    .t-root {
+      padding: 18px 22px; width: 245px;
+      background: var(--ink); color: #fff; border: none;
+      box-shadow: 0 14px 32px rgba(24, 24, 27, 0.18);
+    }
+    .t-root .tag { font-family: ui-monospace, monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: #A1A1AA; }
+    .t-root h2 { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+    .t-root p { font-size: 0.75rem; color: #D4D4D8; margin-top: 4px; line-height: 1.4; }
+
+    .t-branch {
+      padding: 11px 14px; width: 255px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-top: 3px solid var(--c, var(--brand));
+    }
+    .t-branch:hover { box-shadow: 0 8px 20px rgba(24, 24, 27, 0.08); }
+    .t-branch .b-eyebrow { font-family: ui-monospace, monospace; font-size: 0.66rem; font-weight: 700; color: var(--c); letter-spacing: 0.06em; }
+    .t-branch .b-name { font-size: 0.88rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .toggle-btn {
+      width: 24px; height: 24px; border-radius: 5px; flex-shrink: 0;
+      border: 1px solid var(--rule); background: var(--paper);
+      color: var(--ink-2); font-weight: 700; font-size: 0.85rem;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .toggle-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .t-leaf {
+      padding: 8px 13px; width: 340px;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      border-left: 2px solid var(--rule);
+    }
+    .t-leaf:hover { border-left-color: var(--c); box-shadow: 0 4px 14px rgba(24, 24, 27, 0.07); }
+    .t-leaf .l-main { font-size: 0.8rem; font-weight: 700; color: var(--ink); }
+    .t-leaf .l-meta { font-size: 0.72rem; color: var(--muted); text-align: right; }
+
+    /* ================= BROADSHEET VIEW ================= */
+    #sheetView {
+      display: none;
+      max-width: 1320px; margin: 0 auto;
+      padding: 86px 28px 44px;
+    }
+    body.mode-sheet #sheetView { display: block; }
+
+    .sheet-head {
+      border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule);
+      padding: 14px 0; margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+    }
+    .sheet-kicker {
+      font-family: ui-monospace, monospace; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: #DC2626;
+    }
+    .sheet-head h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.025em; margin-top: 3px; }
+    .sheet-head p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    .hub-wrap { display: flex; justify-content: center; }
+    .hub {
+      background: var(--ink); color: #fff; padding: 18px 34px; border-radius: 6px;
+      text-align: center; max-width: 540px; width: 100%;
+      box-shadow: 0 12px 28px rgba(24, 24, 27, 0.12);
+    }
+    .hub-label { font-family: ui-monospace, monospace; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A1AA; }
+    .hub h3 { font-size: 1.28rem; font-weight: 800; margin-top: 3px; }
+    .hub p { font-size: 0.8rem; color: #D4D4D8; margin-top: 3px; }
+
+    .spine-box { width: 100%; height: 48px; display: block; }
+    .spine-line { fill: none; stroke: #A1A1AA; stroke-width: 1.5; }
+
+    .pillars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1100px) {
+      .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spine-box { display: none; }
+      .hub-wrap { margin-bottom: 20px; }
+    }
+
+    .pillar {
+      background: var(--surface); border: 1px solid var(--rule);
+      border-top: 3px solid var(--p-color); border-radius: 4px; padding: 15px;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .p-head { border-bottom: 1px solid var(--rule); padding-bottom: 9px; }
+    .p-num { font-family: ui-monospace, monospace; font-size: 0.7rem; font-weight: 700; color: var(--p-color); letter-spacing: 0.06em; }
+    .p-title { font-size: 0.94rem; font-weight: 800; margin-top: 2px; }
+
+    .items { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .item { padding-left: 10px; border-left: 2px solid var(--rule); transition: opacity 0.15s, border-color 0.15s; }
+    .item:hover { border-left-color: var(--p-color); }
+    .item.dimmed { opacity: 0.2; }
+    .item.match { border-left-color: var(--brand); background: var(--brand-light); padding: 4px 6px 4px 8px; border-radius: 4px; }
+    .item-title { font-size: 0.79rem; font-weight: 700; color: var(--ink); }
+    .item-detail { font-size: 0.73rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    body.compact .item-detail { display: none; }
+
+    .status-pill {
+      position: fixed; bottom: 14px; left: 20px; z-index: 30;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border: 1px solid var(--rule); border-radius: 7px;
+      padding: 6px 12px; font-size: 0.72rem; color: var(--muted);
+    }
+    body.mode-sheet .status-pill { display: none; }
+
+    /* Print always uses clean Swiss Broadsheet on A4 landscape */
     @media print {
-      @page { size: A4 landscape; margin: 10mm; }
-      body { background: #fff !important; color: #0f172a !important; padding: 0.5rem !important; min-height: auto !important; }
-      .header { margin-bottom: 1rem !important; }
-      .header h1 { font-size: 1.5rem !important; color: #1e293b !important; }
-      .header p { font-size: 0.8rem !important; color: #475569 !important; }
-      .root-node { padding: 0.6rem 1.2rem !important; margin-bottom: 1rem !important; }
-      .root-node h2 { font-size: 1.1rem !important; color: #0f172a !important; }
-      .root-node p { font-size: 0.78rem !important; color: #475569 !important; }
-      .branches-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 0.75rem !important; }
-      .branch-card { padding: 0.75rem !important; page-break-inside: avoid; break-inside: avoid; }
-      .branch-header { font-size: 0.9rem !important; margin-bottom: 0.5rem !important; padding-bottom: 0.4rem !important; border-bottom-color: #cbd5e1 !important; }
-      .node-list { gap: 0.35rem !important; }
-      .node-item { padding: 0.35rem 0.55rem !important; font-size: 0.72rem !important; background: #f8fafc !important; color: #334155 !important; border: 1px solid #cbd5e1 !important; }
-      .node-item strong { color: #0f172a !important; }
-      .root-node, .branch-card { background: #fff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
-      .footer-actions { display: none !important; }
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #fff !important; overflow: visible !important; }
+      .toolbar, #treeViewport, .status-pill { display: none !important; }
+      #sheetView { display: block !important; padding: 0 !important; }
+      .hub { box-shadow: none !important; }
+      .pillars { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 10px !important; }
+      .pillar { padding: 10px !important; }
+      .spine-box { display: block !important; }
     }
   </style>
 </head>
-<body>
-
-  <div class="header">
-    <h1>P2S System — Architectural Mind Map</h1>
-    <p>MSc Computer Science Thesis · Problem-to-Service Citizen Triage Architecture</p>
-  </div>
-
-  <div class="mindmap-container">
-
-    <!-- Central Root -->
-    <div class="root-node">
-      <h2>P2S Triage Engine</h2>
-      <p>Bridging the "Terminology Gap" in Public Services</p>
+<body class="mode-tree">
+  <header class="toolbar">
+    <div class="tb-left">
+      <div class="logo-badge" aria-label="P2S Logo">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="16" fill="#1d1d1f"/>
+          <path d="M10 47H27M37 29H54" stroke="#52525b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="19" cy="30" r="3.8" fill="#ffffff"/>
+          <path d="M19 35V43M19 37L29 30M19 43L15 47M19 43L23 47" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="45" cy="15" r="3.8" fill="#34d399"/>
+          <path d="M45 20V26M45 22L29 30M45 26L41 29M45 26L49 29" stroke="#34d399" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="tb-title">
+        <h1>P2S System — Architectural Mind Map</h1>
+        <p>Problem-to-Service Thesis Architecture · Tree &amp; Broadsheet</p>
+      </div>
     </div>
 
-    <!-- 5 Core Strategic Branches -->
-    <div class="branches-grid">
-
-      <!-- Branch 1: User Experience & Access -->
-      <div class="branch-card branch-1">
-        <div class="branch-header" style="color: #38BDF8;">
-          <span>🌐</span> 1. Interaction & Ingestion
-        </div>
-        <ul class="node-list">
-          <li class="node-item">🎙️ <strong>Web Speech API:</strong> Zero-cloud client-side voice dictation</li>
-          <li class="node-item">🇩🇪 <strong>Bilingual Engine:</strong> Real-time EN / DE UI toggle</li>
-          <li class="node-item">📄 <strong>PDF Export:</strong> Official citizen referral printout</li>
-          <li class="node-item">💬 <strong>Freeform Prompt:</strong> Raw, unstructured distress input</li>
-        </ul>
+    <div class="tb-center">
+      <div class="view-switch">
+        <button class="view-btn active" id="btnTree">Tree View</button>
+        <button class="view-btn" id="btnSheet">Broadsheet View</button>
       </div>
-
-      <!-- Branch 2: Safety & Triage Engine -->
-      <div class="branch-card branch-2">
-        <div class="branch-header" style="color: #EF4444;">
-          <span>🚨</span> 2. Triage & Guardrails
-        </div>
-        <ul class="node-list">
-          <li class="node-item">⚡ <strong>Deterministic Regex:</strong> Sub-ms 112/110 hazard intercept</li>
-          <li class="node-item">🧠 <strong>Dual-Mode LLM:</strong> Cloud Gemini &amp; Offline Ollama</li>
-          <li class="node-item">🎯 <strong>Confidence Scoring:</strong> Semantic match percentage metric</li>
-          <li class="node-item">🤔 <strong>State Machine:</strong> Ambiguity follow-up clarification</li>
-        </ul>
-      </div>
-
-      <!-- Branch 3: Verified Knowledge Grounding -->
-      <div class="branch-card branch-3">
-        <div class="branch-header" style="color: #10B981;">
-          <span>🏛️</span> 3. Berlin 8-Domain Matrix
-        </div>
-        <ul class="node-list">
-          <li class="node-item">🏢 <strong>Facility / Building:</strong> Hausmeister, Havariedienst 24h</li>
-          <li class="node-item">🏠 <strong>Tenancy Law:</strong> BMV, DMB, § 551 BGB Kaution</li>
-          <li class="node-item">🏥 <strong>Healthcare:</strong> 116 117 On-call doctor, Notfallapotheken</li>
-          <li class="node-item">🏛️ <strong>Bureaucracy:</strong> 115 Citizen Hotline, LEA Berlin</li>
-          <li class="node-item">⚡ <strong>Utilities & Grid:</strong> Stromnetz Berlin, BWB Wasser</li>
-          <li class="node-item">🛡️ <strong>Consumer Rights:</strong> Verbraucherzentrale Berlin</li>
-        </ul>
-      </div>
-
-      <!-- Branch 4: Empirical Evaluation -->
-      <div class="branch-card branch-4">
-        <div class="branch-header" style="color: #F59E0B;">
-          <span>📊</span> 4. Thesis Evaluation Suite
-        </div>
-        <ul class="node-list">
-          <li class="node-item">🧪 <strong>Benchmark Suite:</strong> 70-case v2 ground-truth matrix</li>
-          <li class="node-item">🎯 <strong>Domain Accuracy:</strong> 100.0% Cloud Gemini · 80.0% Local Ollama</li>
-          <li class="node-item">⚡ <strong>Mean Latency:</strong> 1.15s Cloud · 28.95s Offline CPU</li>
-          <li class="node-item">🛡️ <strong>Safety Recall:</strong> 100.0% Emergency Recall &amp; 0% False Alarms</li>
-          <li class="node-item">📈 <strong>Data Artifacts:</strong> Markdown &amp; CSV evaluation reports</li>
-        </ul>
-      </div>
-
-      <!-- Branch 5: Architecture & Data -->
-      <div class="branch-card branch-5">
-        <div class="branch-header" style="color: #8B5CF6;">
-          <span>⚙️</span> 5. System Infrastructure
-        </div>
-        <ul class="node-list">
-          <li class="node-item">🐍 <strong>FastAPI / Python 3:</strong> Asynchronous REST backend</li>
-          <li class="node-item">🗄️ <strong>SQLite (p2s_data.db):</strong> Embedded local persistence</li>
-          <li class="node-item">📊 <strong>Chart.js:</strong> Real-time analytics dashboard</li>
-          <li class="node-item">🔒 <strong>Privacy-First:</strong> Zero external database daemons</li>
-        </ul>
-      </div>
-
+      <input type="text" class="search-box" id="searchInput" placeholder="Filter nodes (Gemini, 112, LEA)..." />
     </div>
 
-  </div>
+    <div class="tb-actions">
+      <button class="btn tree-only" id="expandAll">Expand All</button>
+      <button class="btn tree-only" id="collapseAll">Collapse All</button>
+      <button class="btn tree-only" id="fitBtn">Fit Screen</button>
+      <button class="btn sheet-only" id="densityBtn">Compact</button>
+      <button class="btn primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
 
-  <div class="footer-actions">
-    <button class="btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
-  </div>
+  <!-- 1. Interactive Tree Canvas -->
+  <main id="treeViewport">
+    <div id="stage">
+      <svg id="treeLinks"></svg>
+    </div>
+  </main>
 
+  <!-- 2. Swiss Thesis Broadsheet -->
+  <section id="sheetView">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-kicker">MSc Computer Science Thesis · Architectural Taxonomy</div>
+        <h2>P2S System — Problem-to-Service Mind Map</h2>
+        <p>Deterministic emergency routing, dual-mode LLM triage, and grounded Berlin civic referrals</p>
+      </div>
+    </div>
+    <div class="hub-wrap">
+      <div class="hub">
+        <div class="hub-label">Central System Core</div>
+        <h3>P2S Triage Engine</h3>
+        <p>Bridging the Citizen "Terminology Gap" with Zero-Hallucination Grounding</p>
+      </div>
+    </div>
+    <svg class="spine-box" viewBox="0 0 1320 48" preserveAspectRatio="none">
+      <path class="spine-line" d="M 660 0 L 660 24" />
+      <path class="spine-line" d="M 120 24 L 1200 24" />
+      <path class="spine-line" d="M 120 24 L 120 48" />
+      <path class="spine-line" d="M 390 24 L 390 48" />
+      <path class="spine-line" d="M 660 24 L 660 48" />
+      <path class="spine-line" d="M 930 24 L 930 48" />
+      <path class="spine-line" d="M 1200 24 L 1200 48" />
+    </svg>
+    <div class="pillars" id="sheetPillars"></div>
+  </section>
+
+  <div class="status-pill">Tree Mode · Click pillars to collapse · Hover leaves to trace · Drag to pan · Scroll to zoom</div>
+
+  <script>
+    const DATA = {
+      title: 'P2S Triage Engine',
+      subtitle: 'Bridging the "Terminology Gap" in Berlin Public Services',
+      branches: [
+        {
+          id: 'b1', num: '01', title: 'Interaction & Ingestion', color: '#0284C7', expanded: true,
+          leaves: [
+            ['Web Speech API', 'Zero-cloud voice dictation'],
+            ['Bilingual Engine (EN / DE)', 'Real-time UI & prompt switch'],
+            ['Official PDF Referral', 'Printable citizen action sheet'],
+            ['Freeform Complaint Input', 'Raw, unstructured distress text']
+          ]
+        },
+        {
+          id: 'b2', num: '02', title: 'Triage & Guardrails', color: '#DC2626', expanded: true,
+          leaves: [
+            ['Sub-ms Regex Interceptor', 'Deterministic 112 / 110 gate'],
+            ['Dual-Mode LLM', 'Cloud Gemini & Offline Ollama'],
+            ['Confidence Scoring', 'Semantic match percentage'],
+            ['Clarification State Machine', 'Ambiguity follow-up prompts']
+          ]
+        },
+        {
+          id: 'b3', num: '03', title: 'Berlin 8-Domain Matrix', color: '#059669', expanded: true,
+          leaves: [
+            ['Facility & Building', 'Hausmeister, Havariedienst 24h'],
+            ['Tenancy & Housing Law', 'BMV, DMB, § 551 BGB Kaution'],
+            ['Health & Medical Care', '116 117 On-call, Notfallapotheken'],
+            ['Bureaucracy & Immigration', 'LEA Berlin, 115 Hotline'],
+            ['Utilities & Energy', 'Stromnetz Berlin, BWB Wasser'],
+            ['Consumer & Handwerk', 'Verbraucherzentrale, HWK']
+          ]
+        },
+        {
+          id: 'b4', num: '04', title: 'Empirical Evaluation', color: '#D97706', expanded: true,
+          leaves: [
+            ['70-Case v2 Benchmark', 'Ground-truth evaluation suite'],
+            ['Domain Accuracy', '100% Cloud · 80% Local Ollama'],
+            ['Safety Recall', '100% Recall · 0% False Alarms'],
+            ['Mean Latency', '1.15s Cloud vs 28.95s CPU'],
+            ['Zero Hallucinations', 'Verified contact grounding']
+          ]
+        },
+        {
+          id: 'b5', num: '05', title: 'System Infrastructure', color: '#7C3AED', expanded: true,
+          leaves: [
+            ['FastAPI / Python 3', 'Async REST triage backend'],
+            ['SQLite (p2s_data.db)', 'Embedded local persistence'],
+            ['Chart.js Dashboard', 'Real-time admin analytics'],
+            ['Privacy-First Storage', 'Zero external DB daemons']
+          ]
+        }
+      ]
+    };
+
+    const stage = document.getElementById('stage');
+    const svg = document.getElementById('treeLinks');
+    const viewport = document.getElementById('treeViewport');
+    let query = '';
+
+    function drawBezier(x1, y1, x2, y2, color, branchId, leafId = '') {
+      const mx = (x1 + x2) / 2;
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+      p.setAttribute('stroke', color);
+      p.setAttribute('stroke-opacity', '0.45');
+      p.setAttribute('class', 'tree-link');
+      p.dataset.branch = branchId;
+      if (leafId) p.dataset.leaf = leafId;
+      svg.appendChild(p);
+    }
+
+    function renderTree() {
+      stage.querySelectorAll('.t-node').forEach(n => n.remove());
+      svg.innerHTML = '';
+
+      const LEAF_H = 44, BRANCH_GAP = 26;
+      const X_ROOT = 50, X_BRANCH = 390, X_LEAF = 740;
+
+      let totalH = 0;
+      const layouts = DATA.branches.map(b => {
+        const h = b.expanded ? Math.max(b.leaves.length * LEAF_H, 60) : 60;
+        const item = { branch: b, h, top: totalH };
+        totalH += h + BRANCH_GAP;
+        return item;
+      });
+      totalH -= BRANCH_GAP;
+
+      const stageH = Math.max(totalH + 140, 760);
+      stage.style.height = stageH + 'px';
+      const offsetY = (stageH - totalH) / 2;
+      const rootY = offsetY + totalH / 2;
+
+      const rootEl = document.createElement('div');
+      rootEl.className = 't-node t-root';
+      rootEl.style.left = X_ROOT + 'px';
+      rootEl.style.top = rootY + 'px';
+      rootEl.innerHTML = `<div class="tag">Central System Core</div><h2>${DATA.title}</h2><p>${DATA.subtitle}</p>`;
+      stage.appendChild(rootEl);
+
+      layouts.forEach(({ branch: b, h, top }) => {
+        const by = offsetY + top + h / 2;
+        drawBezier(X_ROOT + 245, rootY, X_BRANCH, by, b.color, b.id);
+
+        const bEl = document.createElement('div');
+        bEl.className = 't-node t-branch';
+        bEl.style.left = X_BRANCH + 'px';
+        bEl.style.top = by + 'px';
+        bEl.style.setProperty('--c', b.color);
+        bEl.dataset.branch = b.id;
+        bEl.innerHTML = `
+          <div><div class="b-eyebrow">PILLAR ${b.num}</div><div class="b-name">${b.title}</div></div>
+          <button class="toggle-btn">${b.expanded ? '−' : '+'}</button>
+        `;
+        bEl.onclick = () => { b.expanded = !b.expanded; renderTree(); };
+        bEl.onmouseenter = () => highlightPath(b.id, null);
+        bEl.onmouseleave = clearHighlight;
+        stage.appendChild(bEl);
+
+        if (b.expanded) {
+          b.leaves.forEach(([title, meta], idx) => {
+            const ly = offsetY + top + idx * LEAF_H + LEAF_H / 2;
+            const leafId = `${b.id}-${idx}`;
+            drawBezier(X_BRANCH + 255, by, X_LEAF, ly, b.color, b.id, leafId);
+
+            const lEl = document.createElement('div');
+            lEl.className = 't-node t-leaf';
+            lEl.style.left = X_LEAF + 'px';
+            lEl.style.top = ly + 'px';
+            lEl.style.setProperty('--c', b.color);
+            lEl.dataset.branch = b.id;
+            lEl.dataset.leaf = leafId;
+            lEl.dataset.search = (title + ' ' + meta + ' ' + b.title).toLowerCase();
+            lEl.innerHTML = `<span class="l-main">${title}</span><span class="l-meta">${meta}</span>`;
+            lEl.onmouseenter = () => highlightPath(b.id, leafId);
+            lEl.onmouseleave = clearHighlight;
+            stage.appendChild(lEl);
+          });
+        }
+      });
+      applySearch();
+    }
+
+    function renderSheet() {
+      const container = document.getElementById('sheetPillars');
+      container.innerHTML = '';
+      DATA.branches.forEach(b => {
+        const art = document.createElement('article');
+        art.className = 'pillar';
+        art.style.setProperty('--p-color', b.color);
+        art.innerHTML = `
+          <div class="p-head">
+            <div class="p-num">PILLAR ${b.num}</div>
+            <h3 class="p-title">${b.title}</h3>
+          </div>
+          <ul class="items">
+            ${b.leaves.map(([t, m]) => `
+              <li class="item" data-search="${(t + ' ' + m + ' ' + b.title).toLowerCase()}">
+                <div class="item-title">${t}</div>
+                <div class="item-detail">${m}</div>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+        container.appendChild(art);
+      });
+      applySearch();
+    }
+
+    function highlightPath(branchId, leafId) {
+      if (query) return;
+      document.querySelectorAll('.tree-link').forEach(p => {
+        const match = (p.dataset.branch === branchId && !p.dataset.leaf) ||
+                      (leafId && p.dataset.leaf === leafId) ||
+                      (!leafId && p.dataset.branch === branchId);
+        p.classList.toggle('highlighted', match);
+        p.classList.toggle('dimmed', !match);
+      });
+    }
+    function clearHighlight() {
+      document.querySelectorAll('.tree-link').forEach(p => p.classList.remove('highlighted', 'dimmed'));
+    }
+
+    function applySearch() {
+      const q = query.trim().toLowerCase();
+      const leaves = document.querySelectorAll('.t-leaf');
+      if (!q) {
+        document.querySelectorAll('.t-node, .tree-link, .item').forEach(el => el.classList.remove('dimmed', 'match'));
+        return;
+      }
+      const matchedBranches = new Set();
+      leaves.forEach(l => {
+        const hit = l.dataset.search.includes(q);
+        l.classList.toggle('match', hit);
+        l.classList.toggle('dimmed', !hit);
+        if (hit) matchedBranches.add(l.dataset.branch);
+      });
+      document.querySelectorAll('.t-branch').forEach(b => b.classList.toggle('dimmed', !matchedBranches.has(b.dataset.branch)));
+      document.querySelectorAll('.tree-link').forEach(p => p.classList.toggle('dimmed', !matchedBranches.has(p.dataset.branch)));
+
+      document.querySelectorAll('.item').forEach(it => {
+        const hit = it.dataset.search.includes(q);
+        it.classList.toggle('match', hit);
+        it.classList.toggle('dimmed', !hit);
+      });
+    }
+
+    // Pan & Zoom
+    let scale = 0.85, panX = 40, panY = 20, dragging = false, sx = 0, sy = 0;
+    function applyTransform() { stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`; }
+    function fitScreen() {
+      const vw = viewport.clientWidth, vh = viewport.clientHeight;
+      const sh = parseInt(stage.style.height || 860, 10);
+      scale = Math.min(vw / 1160, vh / sh, 1);
+      panX = Math.max((vw - 1120 * scale) / 2, 20);
+      panY = Math.max((vh - sh * scale) / 2, 10);
+      applyTransform();
+    }
+
+    viewport.addEventListener('mousedown', e => {
+      if (e.target.closest('.t-node')) return;
+      dragging = true; viewport.classList.add('dragging');
+      sx = e.clientX - panX; sy = e.clientY - panY;
+    });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      panX = e.clientX - sx; panY = e.clientY - sy; applyTransform();
+    });
+    window.addEventListener('mouseup', () => { dragging = false; viewport.classList.remove('dragging'); });
+    viewport.addEventListener('wheel', e => {
+      e.preventDefault();
+      const f = e.deltaY < 0 ? 1.08 : 0.92;
+      const next = Math.min(Math.max(scale * f, 0.4), 1.6);
+      const r = viewport.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      panX = mx - (mx - panX) * (next / scale);
+      panY = my - (my - panY) * (next / scale);
+      scale = next; applyTransform();
+    }, { passive: false });
+
+    // Mode Switcher
+    const btnTree = document.getElementById('btnTree');
+    const btnSheet = document.getElementById('btnSheet');
+    btnTree.onclick = () => {
+      document.body.className = 'mode-tree';
+      btnTree.classList.add('active'); btnSheet.classList.remove('active');
+      fitScreen();
+    };
+    btnSheet.onclick = () => {
+      document.body.className = 'mode-sheet';
+      btnSheet.classList.add('active'); btnTree.classList.remove('active');
+    };
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      query = e.target.value;
+      if (query) { DATA.branches.forEach(b => b.expanded = true); renderTree(); }
+      applySearch();
+    });
+    document.getElementById('expandAll').onclick = () => { DATA.branches.forEach(b => b.expanded = true); renderTree(); fitScreen(); };
+    document.getElementById('collapseAll').onclick = () => { DATA.branches.forEach(b => b.expanded = false); renderTree(); fitScreen(); };
+    document.getElementById('fitBtn').onclick = fitScreen;
+    document.getElementById('densityBtn').onclick = () => {
+      document.body.classList.toggle('compact');
+      document.getElementById('densityBtn').textContent = document.body.classList.contains('compact') ? 'Detailed' : 'Compact';
+    };
+    window.addEventListener('resize', () => { if (document.body.classList.contains('mode-tree')) fitScreen(); });
+
+    renderTree();
+    renderSheet();
+    fitScreen();
+  </script>
 </body>
 </html>

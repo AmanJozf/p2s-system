@@ -39,4 +39,4 @@ mindmap
 ---
 
 ## Interactive Local Mind Map
-You can also view the styled interactive diagram locally by opening [`mindmap.html`](mindmap.html) in any browser, or use the **"Print / Save as PDF"** button inside it to export an executive summary sheet.
+You can also view the styled interactive diagram locally by opening [`mindmap.html`](mindmap.html) in any browser — switch between **Tree View** (collapsible, searchable, zoomable) and **Broadsheet View**, or use **"Print / Save PDF"** to export an A4 landscape executive summary sheet.
