@@ -1,0 +1,4 @@
+GitHub Repository: https://github.com/AmanJozf/p2s-system
+Live Demo: https://p2s-system.vercel.app
+Mind Map (Interactive HTML): docs/mindmap.html
+Mind Map (GitHub): https://github.com/AmanJozf/p2s-system/blob/main/docs/MINDMAP.md
